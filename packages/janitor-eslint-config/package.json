@@ -7,11 +7,11 @@
     "eslint-config"
   ],
   "type": "module",
-  "types": "./lib/index.d.mts",
-  "module": "./lib/index.mjs",
+  "types": "./src/index.d.mts",
+  "module": "./src/index.mjs",
   "exports": {
-    "types": "./lib/index.d.mts",
-    "import": "./lib/index.mjs"
+    "types": "./src/index.d.mts",
+    "import": "./src/index.mjs"
   },
   "license": "MIT",
   "repository": {

@@ -16,5 +16,6 @@ export const ignores = defineConfig([
     "**/*.husky",
     "**/lerna.json",
     "**/cspell.json",
+    "**/.agents",
   ]),
 ]);
