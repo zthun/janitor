@@ -1,0 +1,40 @@
+{
+  "version": 2,
+  "skills": {
+    "check-your-skills": {
+      "source": "zthun/construct",
+      "commit": "12a6e42bed7f9de937d0ad62b7d2fe05869e6b4f",
+      "sourceType": "github",
+      "skillPath": "skills/check-your-skills/SKILL.md",
+      "computedHash": "3104ca98dee44d23ccdb8b88df3b2d6a431ad8a0eab3bb626c6b1273e632043b"
+    },
+    "identify-package-type": {
+      "source": "zthun/construct",
+      "commit": "12a6e42bed7f9de937d0ad62b7d2fe05869e6b4f",
+      "sourceType": "github",
+      "skillPath": "skills/identify-package-type/SKILL.md",
+      "computedHash": "7f79cb7db9e1bd073b370b64e3a83552c2584851edbf3e700a3b37b55f189053"
+    },
+    "identify-packages": {
+      "source": "zthun/construct",
+      "commit": "12a6e42bed7f9de937d0ad62b7d2fe05869e6b4f",
+      "sourceType": "github",
+      "skillPath": "skills/identify-packages/SKILL.md",
+      "computedHash": "81ddac4e289377704d73f0c34c19b136b2e8f960691fcf527973ccec3245f4d9"
+    },
+    "node-lingo": {
+      "source": "zthun/construct",
+      "commit": "12a6e42bed7f9de937d0ad62b7d2fe05869e6b4f",
+      "sourceType": "github",
+      "skillPath": "skills/node-lingo/SKILL.md",
+      "computedHash": "03406e1948e4ac032a7014f4e9d6cb2b0b34812735de4e840dfcdfbb97e54fcf"
+    },
+    "update-typedoc-comments": {
+      "source": "zthun/construct",
+      "commit": "12a6e42bed7f9de937d0ad62b7d2fe05869e6b4f",
+      "sourceType": "github",
+      "skillPath": "skills/update-typedoc-comments/SKILL.md",
+      "computedHash": "f36aee2d33a778c7b0b95326272276392b2691e7535b8d650e1e926e3a33b527"
+    }
+  }
+}
