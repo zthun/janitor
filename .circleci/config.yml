@@ -3,7 +3,7 @@ version: 2.1
 executors:
   system:
     machine:
-      image: ubuntu-2004:202111-02
+      image: ubuntu-2404:current
 
 commands:
   run_docker_target:
@@ -12,15 +12,10 @@ commands:
         type: string
     steps:
       - checkout
-      - run: mkdir .secrets
-      - run: echo $GIT_CREDENTIALS >> .secrets/.git-credentials
-      - run: echo $NPM_CREDENTIALS >> .secrets/.npmrc
-      - run: ls -al .secrets
       - run:
           command: |
             export DOCKER_BUILDKIT=1
-            docker build --target <<parameters.target>> --secret id=GIT_CREDENTIALS,src=.secrets/.git-credentials --secret id=NPM_CREDENTIALS,src=.secrets/.npmrc --progress=plain .
-      - run: rm -fr .secrets
+            docker build --target <<parameters.target>> --progress=plain .
 
 jobs:
   check:
@@ -49,8 +44,21 @@ jobs:
   release:
     executor: system
     steps:
-      - run_docker_target:
-          target: release
+      - checkout
+      - run:
+          name: Build release image and push version tags
+          command: |
+            : "${GIT_CREDENTIALS:?Missing Git release credentials}"
+            docker buildx build --load --target release --no-cache-filter release \
+              --secret id=GIT_CREDENTIALS,env=GIT_CREDENTIALS \
+              --tag janitor-release --progress=plain .
+      - run:
+          name: Publish to npm with CircleCI OIDC
+          command: |
+            NPM_ID_TOKEN="$(circleci run oidc get --claims '{"aud":"npm:registry.npmjs.org"}')"
+            : "${NPM_ID_TOKEN:?CircleCI returned an empty npm OIDC token}"
+            export NPM_ID_TOKEN
+            docker run --rm --env CIRCLECI --env NPM_ID_TOKEN janitor-release
 
 workflows:
   make:
