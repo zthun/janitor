@@ -8,32 +8,28 @@ import { resolveCwd } from "../helpful/resolve-cwd.mjs";
 import { extensionExternalize } from "./extension-externalize.mjs";
 
 /**
- * Turns any project into a shared library.
+ * Configures Vite to build a shared library from `src/index.mts`.
  *
- * A library does not actually run any code, it simply contains shared
- * code that makes up other projects.
+ * Use `src/index.mts` as the public entry point and re-export the APIs
+ * consumers should be able to import. The extension replaces any library
+ * entry points and output formats already set in the Vite configuration.
  *
- * A library is expected to have an index.mts file under the src directory
- * that is a long list of exports that the library will provide to consumers.
- * Only one barrel export should be used for a library. It's better to have
- * multiple libraries than to complicate a library with subpaths in the
- * exports of package.json.  This keeps the expectations that when you npm
- * library "foo", you can do import { something } from 'foo' and not need to
- * have the brain overload of hunting down available paths from within.
- *
- * When you classify something as a library, source maps are turned on,
- * and none of your code for it will be minified.  This is to help with
- * debugging library code outside of the library development environment.
- * Module libraries in the janitor system are not expected to be deployed
- * to a system by themselves.  They are bundled with the overarching parent
- * application.
- *
- * Note that if you combine this with something like node or nest, which
- * expects a main.mts file as the entry point, that entry point goes away
- * and the index.mts file will take over.
+ * The build emits CommonJS and ES modules with source maps and disables minification.
+ * Declaration generation uses source files under `src` and excludes tests.
+ * Node.js built-ins and dependencies declared in `package.json` stay external.
  *
  * @returns
- *        The list of plugins that turn any project into a library.
+ *        The Vite plugins for library output, declaration generation, and
+ *        dependency externalization.
+ *
+ * @example
+ *
+ * ```ts
+ * import { extensionLibrary, project } from "@zthun/janitor-vite";
+ * import { defineConfig } from "vite";
+ *
+ * export default defineConfig({ plugins: [project(), extensionLibrary()] });
+ * ```
  */
 export function extensionLibrary(): Plugin[] {
   return [

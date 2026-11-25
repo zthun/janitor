@@ -4,16 +4,14 @@ import type { Plugin } from "vite";
 import { projectDom } from "./project-dom.mjs";
 
 /**
- * A project that builds out a react website.
+ * Configures a React project with SWC and the browser test environment from
+ * {@link projectDom}.
  *
- * A react website is just a dom project that has the
- * react swc plugin enabled.
- *
- * This should normally be coupled with the server extension
- * for full debugging support.
+ * Pair this preset with {@link extensionDevServer} to configure the development
+ * server host and port.
  *
  * @returns
- *        A list of plugins that builds a react website.
+ *        The Vite plugins for a React project.
  */
 export function projectReact(): Plugin[] {
   return [

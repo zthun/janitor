@@ -7,14 +7,14 @@ import { resolveCwd } from "../helpful/resolve-cwd.mjs";
 import { project } from "./project.mjs";
 
 /**
- * A plugin that marks a project as a node application.
+ * Configures Vite to build a Node.js application.
  *
- * Node applications expect an entry point of main.mts under the
- * src directory.
+ * The build emits an ES module from `src/main.mts` using Node.js module
+ * resolution conditions. It keeps Node.js built-ins and package dependencies
+ * external through {@link extensionExternalize}.
  *
  * @returns
- *        A list of plugins that turn a project into a node base cli
- *        project.
+ *        The Vite plugins for a Node.js application.
  */
 export function projectNode(): Plugin[] {
   return [

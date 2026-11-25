@@ -8,31 +8,34 @@ import { getAllPackageDependencies } from "../helpful/get-all-package-dependenci
 import { resolveCwd } from "../helpful/resolve-cwd.mjs";
 
 /**
- * Options for externalizing dependencies.
+ * Controls which package dependencies Vite excludes from its bundle.
  */
 export interface ExternalizeOptions {
   /**
-   * The path to the package json file that contains dependencies
-   * to externalize or false to only externalize node builtins.
+   * The path to a `package.json` whose dependencies should stay external.
+   * Use `false` to externalize only Node.js built-in modules.
    *
-   * If this is undefined, then the package.json in the current
-   * working directory will be used.
+   * Defaults to the `package.json` in the configured Vite root or, when
+   * no root is configured, the current working directory.
    */
   packageJson?: PathLike | false;
 }
 
 /**
- * An externalize extension tells a project to not bundle the dependencies together.  
+ * Keeps Node.js built-ins and declared package dependencies out of a Vite bundle.
  *
- * This is mostly used for libraries and if you use extensionLibrary(), or projectNode()
- * you do not need to include this extension as it will be included for you already.
+ * Matches imports of dependencies, development dependencies, optional
+ * dependencies, and peer dependencies, including their subpaths. If the
+ * manifest cannot be read or parsed, only Node.js built-ins are externalized.
+ *
+ * {@link extensionLibrary} and {@link projectNode} include this extension
+ * with its default settings.
  *
  * @param options -
- *        Optional options for how to externalize dependency values.
+ *        The manifest to read or an option to externalize only built-ins.
  *
  * @returns
- *        A list of plugins that will stop vite from bundling packages
- *        from the node_modules directory and node builtins.
+ *        The Vite plugins that configure dependency externalization.
  */
 export const extensionExternalize = (
   options: ExternalizeOptions = {},

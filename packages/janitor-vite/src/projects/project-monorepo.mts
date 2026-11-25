@@ -6,16 +6,13 @@ import { resolveCwd } from "../helpful/resolve-cwd.mjs";
 import { project } from "./project.mjs";
 
 /**
- * A special project type for the root vite config or vitest config where
- * the repository is a monorepo of packages that use more than one config entry
- * for each package.
+ * Configures Vitest to discover projects in a monorepo.
  *
- * This should only be set in a monorepo where the root just specifies which
- * packages the monorepo outputs.  It sets up vitest to look for vite.config
- * files under each package.
+ * Add this preset to the root Vite or Vitest configuration. Vitest finds
+ * `vite.config` and `vitest.config` files one level below `packages/`.
  *
  * @returns
- *        The list of plugins to use for the root monorepo.
+ *        The plugins for the monorepo root configuration.
  */
 export function projectMonorepo(): Plugin[] {
   return [

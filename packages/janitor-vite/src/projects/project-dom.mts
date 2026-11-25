@@ -5,16 +5,14 @@ import type { Plugin } from "vite";
 import { project } from "./project.mjs";
 
 /**
- * A project for the DOM is a frontend application built with
- * basic web components, html, and css.
+ * Configures a browser project with a simulated DOM for tests.
  *
- * Frontend projects with frameworks will automatically have this plugin.
- *
- * This will set the testing environment to happy-dom.
+ * The default Vitest configuration uses Happy DOM with the `vmThreads` pool.
+ * Use this preset for browser projects such as those built with web components.
+ * {@link projectReact} includes this preset.
  *
  * @returns
- *      A list of plugins that setup a vite build as a project for
- *      a frontend.
+ *        The Vite plugins for a browser project.
  */
 export function projectDom(): Plugin[] {
   return [

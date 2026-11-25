@@ -1,16 +1,13 @@
 import type { Plugin } from "vite";
 
 /**
- * An extension plugin that makes vitest run serially, without parallelism.
+ * Configures Vitest to run test files serially with a concurrency limit of one.
  *
- * Normally, you don't want this and your test performance will
- * be negatively impacted; however, if your tests use shared resources
- * and only allow one access point to those resources at a time, use this extension
- * for your library/project to run tests one at a time.
+ * Use this extension when tests need exclusive access to a shared resource.
+ * Vitest still isolates test files.
  *
  * @returns
- *        A plugin set that makes vitest run all tests serially instead of in
- *        parallel.
+ *        The plugins to add to a Vite or Vitest configuration.
  */
 export function extensionTestSerially(): Plugin[] {
   return [

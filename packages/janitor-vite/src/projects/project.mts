@@ -2,16 +2,17 @@ import swc from "unplugin-swc";
 import type { Plugin } from "vite";
 
 /**
- * The base plugin for all project types.
+ * Configures the shared Vite build and Vitest defaults.
  *
- * This will be included with every project.  The default build engine for all projects
- * is swc.  While esbuild and oxc outperform swc, swc has the closest and most accurate
- * implementation of the latest ECMAScript features which gives us one unified build engine.
+ * This preset enables SWC with the automatic JSX runtime and resolves
+ * TypeScript path aliases. Vitest globals are enabled with a 20-second
+ * test timeout and a concurrency limit of 10.
  *
- * A vite build should only include one project type and as many extensions as it wants.
+ * Each specialized project preset includes these defaults. Choose one project
+ * preset per Vite configuration, then add any extensions it needs.
  *
  * @returns
- *        A list of plugins that all project types will provide.
+ *        The Vite plugins used by all Janitor project presets.
  */
 export function project(): Plugin[] {
   return [

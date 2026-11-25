@@ -3,11 +3,13 @@ import type { Plugin } from "vite";
 import { projectNode } from "./project-node.mjs";
 
 /**
- * Currently the same as {@link projectNode}.
+ * Configures the build for a NestJS application.
+ *
+ * Uses the same build settings as {@link projectNode}, including
+ * `src/main.mts` as the entry point.
  *
  * @returns
- *        A list of plugins that turn your project into an app that
- *        runs a NestJS backend.
+ *        The Vite plugins for a NestJS application.
  */
 export function projectNestJs(): Plugin[] {
   return [
