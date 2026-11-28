@@ -12,3 +12,4 @@ export * from "./configs/styles.mjs";
 export * from "./configs/test.mjs";
 export * from "./configs/typescript.mjs";
 export * from "./configs/yaml.mjs";
+export * from "./files/files.mjs";
