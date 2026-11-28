@@ -46,19 +46,16 @@ jobs:
     steps:
       - checkout
       - run:
-          name: Build release image and push version tags
           command: |
-            : "${GIT_CREDENTIALS:?Missing Git release credentials}"
-            docker buildx build --load --target release --no-cache-filter release \
-              --secret id=GIT_CREDENTIALS,env=GIT_CREDENTIALS \
-              --tag janitor-release --progress=plain .
-      - run:
-          name: Publish to npm with CircleCI OIDC
-          command: |
-            NPM_ID_TOKEN="$(circleci run oidc get --claims '{"aud":"npm:registry.npmjs.org"}')"
-            : "${NPM_ID_TOKEN:?CircleCI returned an empty npm OIDC token}"
-            export NPM_ID_TOKEN
-            docker run --rm --env CIRCLECI --env NPM_ID_TOKEN janitor-release
+            NPM_ID_TOKEN="$(circleci run oidc get --claims '{"aud": "npm:registry.npmjs.org"}')"
+            test -n "$NPM_ID_TOKEN"
+            credentials_file="$(mktemp)"
+            trap 'rm -f "$credentials_file"' EXIT
+            printf '%s\n' "$GIT_CREDENTIALS" > "$credentials_file"
+            export DOCKER_BUILDKIT=1 NPM_ID_TOKEN
+            docker build --target release --progress=plain \
+              --secret "id=GIT_CREDENTIALS,src=$credentials_file" \
+              --secret id=NPM_ID_TOKEN,env=NPM_ID_TOKEN .
 
 workflows:
   make:
