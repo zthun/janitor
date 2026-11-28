@@ -8,13 +8,13 @@ export const environments: {
   node: Config[];
 };
 
-/** Recommended lint rules for HTML and CSS files. */
+/** Recommended lint rules for HTML and CSS, with HTML formatting overrides for Prettier. */
 export const html: Config[];
 
 /** Global ignore patterns for build output, dependencies, and generated files. */
 export const ignores: Config[];
 
-/** JavaScript lint rules, including import checks and sorting. */
+/** Lint rules for JavaScript-family files, including import checks and sorting. */
 export const javascript: Config[];
 
 /** Recommended lint rules for JSON, JSONC, and JSON5 files. */
@@ -32,7 +32,9 @@ export const react: Config[];
 /**
  * The default mix of language, test, spelling, formatting, and ignore rules.
  *
- * Add {@link react} or an {@link environments} preset when your project needs it.
+ * Spread these configurations into an ESLint flat config. Add {@link react}
+ * for React projects and the appropriate {@link environments} entry for runtime
+ * globals.
  */
 export const recommended: Config[];
 
@@ -42,10 +44,10 @@ export const spelling: Config[];
 /** Recommended lint rules for CSS files. */
 export const styles: Config[];
 
-/** Vitest lint rules for `.test` and `.spec` files. */
+/** Vitest lint rules for JavaScript-family files with a `.test` or `.spec` suffix before the extension. */
 export const test: Config[];
 
-/** Type-aware lint rules for TypeScript files, including TSX. */
+/** Type-aware lint rules for TypeScript files, including TSX, using the TypeScript project service. */
 export const typescript: Config[];
 
 /** Recommended lint rules for YAML files. */

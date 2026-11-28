@@ -9,7 +9,7 @@ import { project } from "./project.mjs";
  *
  * The default Vitest configuration uses Happy DOM with the `vmThreads` pool.
  * Use this preset for browser projects such as those built with web components.
- * {@link projectReact} includes this preset.
+ * The `projectReact()` preset includes these test settings.
  *
  * @returns
  *        The Vite plugins for a browser project.

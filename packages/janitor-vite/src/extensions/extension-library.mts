@@ -15,7 +15,8 @@ import { extensionExternalize } from "./extension-externalize.mjs";
  * entry points and output formats already set in the Vite configuration.
  *
  * The build emits CommonJS and ES modules with source maps and disables minification.
- * Declaration generation uses source files under `src` and excludes tests.
+ * Declaration generation uses source files under `src`, skips test and spec
+ * files, and clears TypeScript path mappings for the declaration build.
  * Node.js built-ins and dependencies declared in `package.json` stay external.
  *
  * @returns

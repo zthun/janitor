@@ -7,7 +7,7 @@ import { projectDom } from "./project-dom.mjs";
  * Configures a React project with SWC and the browser test environment from
  * {@link projectDom}.
  *
- * Pair this preset with {@link extensionDevServer} to configure the development
+ * Pair this preset with `extensionDevServer()` to configure the development
  * server host and port.
  *
  * @returns

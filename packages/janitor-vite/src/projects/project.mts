@@ -6,7 +6,8 @@ import type { Plugin } from "vite";
  *
  * This preset enables SWC with the automatic JSX runtime and resolves
  * TypeScript path aliases. Vitest globals are enabled with a 20-second
- * test timeout and a concurrency limit of 10.
+ * test timeout and a limit of 10 concurrent tests. Builds are minified and
+ * source maps are disabled by default.
  *
  * Each specialized project preset includes these defaults. Choose one project
  * preset per Vite configuration, then add any extensions it needs.

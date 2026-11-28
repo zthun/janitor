@@ -16,7 +16,8 @@ export interface ExternalizeOptions {
    * Use `false` to externalize only Node.js built-in modules.
    *
    * Defaults to the `package.json` in the configured Vite root or, when
-   * no root is configured, the current working directory.
+   * no root is configured, the current working directory. A relative override
+   * is resolved from the current working directory.
    */
   packageJson?: PathLike | false;
 }
@@ -28,12 +29,11 @@ export interface ExternalizeOptions {
  * dependencies, and peer dependencies, including their subpaths. If the
  * manifest cannot be read or parsed, only Node.js built-ins are externalized.
  *
- * {@link extensionLibrary} and {@link projectNode} include this extension
- * with its default settings.
+ * The `extensionLibrary()` and `projectNode()` presets already include this
+ * extension with its default settings.
  *
  * @param options -
- *        The manifest to read or an option to externalize only built-ins.
- *
+ *        Overrides for selecting a manifest or using only built-ins.
  * @returns
  *        The Vite plugins that configure dependency externalization.
  */
