@@ -1,90 +1,92 @@
 # Janitor Vite
 
-This is a set of common plugins for vite that simplifies build setup.
+Configure Vite builds and Vitest with shared project presets and extensions.
+Choose a preset for your build target, then add extensions for library output,
+development server settings, or test scheduling.
 
-## Getting Started
+## Installation
+
+Use Node.js 24 or later, Vite 8, and Vitest 4 or 5. Browser and React presets
+use Happy DOM for tests and support Happy DOM 20 and 21.
 
 ```sh
-# NPM
-npm install @zthun/janitor-vite --save-dev
+# npm
+npm install --save-dev @zthun/janitor-vite vite@^8 'vitest@>=4 <6'
+
 # Yarn
-yarn add @zthun/janitor-vite --dev
+yarn add --dev @zthun/janitor-vite vite@^8 'vitest@>=4 <6'
 ```
 
-## Projects
+## Features
 
-The first step is to pick your project type. What are you building?
+| Feature                                     | Description                                                                                  |
+| ------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| [Project presets](./src/projects/README.md) | Shared defaults and presets for browser, React, Node.js, CLI, NestJS, and monorepo projects. |
+| [Extensions](./src/extensions/README.md)    | Library output, dependency externalization, development server settings, and serial tests.   |
 
-| Type     | Description                                             |
-| -------- | ------------------------------------------------------- |
-| Node     | Basic node command line app.                            |
-| CLI      | Same as node. Here for semantics.                       |
-| NestJS   | Same as node. Here for semantics.                       |
-| DOM      | A browser based application.                            |
-| React    | A DOM application that uses react as the framework.     |
-| Monorepo | You're building multiple things in the packages folder. |
+## Usage Examples
 
-```ts
-// vite.config.ts
-import { defineConfig } from "vite";
-import { projectMonorepo } from "@zthun/janitor-vite";
+### Library for Both Browser and Node.js
 
-export default defineConfig({
-  plugins: [projectMonorepo()],
-});
-```
-
-## Extensions
-
-After you have the type of project you're building, you can use available
-extensions to modify the project with extra features.
-
-| Type        | Description                                                                                                 |
-| ----------- | ----------------------------------------------------------------------------------------------------------- |
-| Library     | Turns your project into an npm library. Usually only used with the base project or a dom project.           |
-| Externalize | Externalizes your dependencies so they are not bundled. If you build a library, you get this automatically. |
-| DevServer   | Adds a dev server. Usually paired with a dom project.                                                       |
+Place the public exports in `src/index.mts` and add this configuration to
+`vite.config.mts`. Run `vite build` through your package manager or build
+script.
 
 ```ts
-// vite.config.ts
+import { extensionLibrary, project } from "@zthun/janitor-vite";
 import { defineConfig } from "vite";
-import { project, extensionLibrary } from "@zthun/janitor-vite";
 
-// Basic library for browsers and node.
 export default defineConfig({
   plugins: [project(), extensionLibrary()],
 });
 ```
 
-```ts
-// vite.config.ts
-import { defineConfig } from "vite";
-import { projectReact, extensionLibrary } from "@zthun/janitor-vite";
+### React Library
 
-// Builds a react library.
+```ts
+import { extensionLibrary, projectReact } from "@zthun/janitor-vite";
+import { defineConfig } from "vite";
+
 export default defineConfig({
   plugins: [projectReact(), extensionLibrary()],
 });
 ```
 
-```ts
-// vite.config.ts
-import { defineConfig } from "vite";
-import { projectCli, extensionExternalize } from "@zthun/janitor-vite";
+### Node.js CLI
 
-// Builds a cli that does not bundle dependencies.
+Put the CLI entry point in `src/main.mts`. The CLI preset keeps Node.js
+built-ins and declared package dependencies external.
+
+```ts
+import { projectCli } from "@zthun/janitor-vite";
+import { defineConfig } from "vite";
+
 export default defineConfig({
-  plugins: [projectCli(), extensionExternalize()],
+  plugins: [projectCli()],
 });
 ```
 
-```ts
-// vite.config.ts
-import { defineConfig } from "vite";
-import { projectReact, extensionDevServer } from "@zthun/janitor-vite";
+### React Application
 
-// Basic react application
+```ts
+import { extensionDevServer, projectReact } from "@zthun/janitor-vite";
+import { defineConfig } from "vite";
+
 export default defineConfig({
-  plugins: [projectReact(), extensionDevServer()],
+  plugins: [projectReact(), extensionDevServer({ host: "127.0.0.1" })],
+});
+```
+
+### Monorepo Tests
+
+Use this configuration in `vitest.config.mts` at the repository root to discover
+Vite and Vitest configurations in the directories under `packages/`.
+
+```ts
+import { projectMonorepo } from "@zthun/janitor-vite";
+import { defineConfig } from "vitest/config";
+
+export default defineConfig({
+  plugins: [projectMonorepo()],
 });
 ```

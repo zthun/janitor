@@ -1,34 +1,35 @@
-# Description
+# Janitor TypeScript Config
 
-This package contains shared tsconfig presets used across @zthun scoped
-projects.
+Share compiler options across JavaScript and TypeScript projects that use
+TypeScript. Start with `base.json` and layer on the preset for your runtime. The
+base targets ES2022, uses NodeNext module resolution, and enables strict null
+checks and strict checking for `bind`, `call`, and `apply`.
 
-The configs are composable: start with `base.json` and layer on the
-environment-specific presets you need.
+## Installation
 
-## Install
+Use TypeScript 5 or 6 with this package.
 
 ```sh
-# NPM
-npm i @zthun/janitor-ts-config typescript --save-dev
+# npm
+npm install --save-dev @zthun/janitor-ts-config 'typescript@>=5 <7'
 
 # Yarn
-yarn add @zthun/janitor-ts-config typescript --dev
+yarn add --dev @zthun/janitor-ts-config 'typescript@>=5 <7'
 ```
 
-## Available presets
+## Available Presets
 
-| Project | Description                                                                                   |
-| ------- | --------------------------------------------------------------------------------------------- |
-| base    | Strict defaults aimed as the root for all possible configurations                             |
-| node    | Node based projects. Removes the DOM lib. Should always be paired with base.                  |
-| browser | Browser based projects. Should always be paired with base                                     |
-| nest-js | Node based projects with the NestJS framework. Should always be paired with node and base     |
-| react   | Browser based project with the React framework. Should always be paired with browser and base |
+| Preset                           | Description                                                                                                                                                 |
+| -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [`base.json`](./base.json)       | Shared compiler options for all projects, including declaration output, source maps, and the automatic JSX runtime.                                         |
+| [`browser.json`](./browser.json) | Adds the ESNext and DOM libraries. Layer it after the base.                                                                                                 |
+| [`node.json`](./node.json)       | Selects the ESNext library without DOM types. Layer it after the base.                                                                                      |
+| [`nest-js.json`](./nest-js.json) | Optional NestJS overlay for the Node preset. The base already enables legacy decorators and decorator metadata, and this overlay currently adds no options. |
+| [`react.json`](./react.json)     | Optional React overlay for the browser preset. The base already enables the automatic JSX runtime, and this overlay currently adds no options.              |
 
-## Usage examples
+## Usage Examples
 
-### Library for both browser and node
+### Library for Both Browser and Node.js
 
 ```json
 {
@@ -62,9 +63,7 @@ yarn add @zthun/janitor-ts-config typescript --dev
 }
 ```
 
-### Node
-
-Note that for node, you may need to be explicit when using @types/node globals.
+### Node.js
 
 ```json
 {
@@ -72,12 +71,14 @@ Note that for node, you may need to be explicit when using @types/node globals.
   "extends": [
     "@zthun/janitor-ts-config/base.json",
     "@zthun/janitor-ts-config/node.json"
-  ],
-  "compilerOptions": {
-    "types": ["node"]
-  }
+  ]
 }
 ```
+
+Install `@types/node` if your project uses Node.js globals such as `process`.
+TypeScript 5 loads visible `@types` packages by default. In TypeScript 6, add
+`"types": ["node"]` under `compilerOptions` to load those globals. See the
+[TypeScript release notes](https://www.typescriptlang.org/docs/handbook/release-notes/typescript-6-0.html#types-now-defaults-to-).
 
 ### NestJS
 
