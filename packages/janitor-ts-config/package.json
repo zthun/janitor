@@ -1,6 +1,6 @@
 {
   "name": "@zthun/janitor-ts-config",
-  "version": "21.2.7",
+  "version": "21.2.8",
   "description": "A shared configuration for tsconfig files.",
   "keywords": [
     "typescript",
