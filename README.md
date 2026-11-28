@@ -1,35 +1,22 @@
 # Janitor
 
-A janitor (American English, Scottish English), custodian, porter, cleaner or
-caretaker is a person who cleans and maintains buildings such as hospitals,
-schools, and residential accommodations
-([Wikipedia](https://en.wikipedia.org/wiki/Janitor)).
-
-When we talk about code cleanliness, we usually are referring to coding styles
-and formats the keep coding projects understandable to those who work on them.
-
-It is not only important that your code works, but it is also important that
-your code is somewhat clean. This leads to less bugs, less complaints, and less
-rot.
-
-This repository contains several shared configurations for eslint, vite, and
-tsconfig.
+Janitor keeps linting, TypeScript settings, and Vite build and test conventions
+consistent across projects. Use the shared presets to get the same defaults
+without maintaining a separate copy of each configuration.
 
 ## Packages
 
-| Name                                                                       | Usage                                                 |
-| -------------------------------------------------------------------------- | ----------------------------------------------------- |
-| [@zthun/janitor-eslint-config](./packages/janitor-eslint-config/README.md) | Shared configuration for eslint                       |
-| [@zthun/janitor-ts-config](./packages/janitor-ts-config/README.md)         | Shared configuration for typescript builds            |
-| [@zthun/janitor-vite](./packages/janitor-vite/README.md)                   | Shared vite plugins for common project configurations |
+| Package                                                                      | Description                                                                       |
+| ---------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| [`@zthun/janitor-eslint-config`](./packages/janitor-eslint-config/README.md) | ESLint flat config presets for code, documents, styles, spelling, and formatting. |
+| [`@zthun/janitor-ts-config`](./packages/janitor-ts-config/README.md)         | Composable TypeScript compiler presets for browser and Node.js projects.          |
+| [`@zthun/janitor-vite`](./packages/janitor-vite/README.md)                   | Vite and Vitest project presets with extensions for common build and test tasks.  |
 
 ## Janitor Lint
 
-This is no more. ESLint 9.x is now a multi format linter and can do everything
-janitor lint was able to do and more. Thus, janitor-lint has been retired and
-it's better to just use eslint as the be all end all linter for all things
-JavaScript, TypeScript, CSS, Markdown, HTML, JSON and YAML.
+The standalone `janitor-lint` package has been retired. Use the shared ESLint
+configuration for JavaScript, TypeScript, CSS, Markdown, HTML, JSON, and YAML.
 
-## Community
+## License
 
-See [License](LICENSE.md) for license information.
+Licensed under the [MIT License](./LICENSE.md).
