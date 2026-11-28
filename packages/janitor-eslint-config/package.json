@@ -20,7 +20,7 @@
     "directory": "packages/janitor-eslint-config"
   },
   "files": [
-    "lib"
+    "src"
   ],
   "dependencies": {
     "@cspell/eslint-plugin": "^10.5.2",
