@@ -3,6 +3,14 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [21.2.7](https://github.com/zthun/janitor/compare/v21.2.6...v21.2.7) (2026-11-28)
+
+**Note:** Version bump only for package @zthun/janitor-ts-config
+
+
+
+
+
 ## [21.1.3](https://github.com/zthun/janitor/compare/v21.1.2...v21.1.3) (2026-08-24)
 
 ### Reverts
