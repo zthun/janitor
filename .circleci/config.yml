@@ -13,6 +13,7 @@ commands:
     steps:
       - checkout
       - run:
+          name: Run docker target <<parameters.target>>
           command: |
             export DOCKER_BUILDKIT=1
             docker build --target <<parameters.target>> --progress=plain .
@@ -44,15 +45,26 @@ jobs:
   release:
     executor: system
     steps:
-      - checkout
+      - checkout:
+          method: full
       - run:
+          name: Release updated packages to npm and create git tags
           command: |
+            # Run build first to cache the output.
+            export DOCKER_BUILDKIT=1
+            docker build --target build --progress=plain .
+
+            # Npm authentication
             NPM_ID_TOKEN="$(circleci run oidc get --claims '{"aud": "npm:registry.npmjs.org"}')"
             test -n "$NPM_ID_TOKEN"
+            export NPM_ID_TOKEN
+
+            # Github authentication
             credentials_file="$(mktemp)"
             trap 'rm -f "$credentials_file"' EXIT
             printf '%s\n' "$GIT_CREDENTIALS" > "$credentials_file"
-            export DOCKER_BUILDKIT=1 NPM_ID_TOKEN
+            
+            # Release the build
             docker build --target release --progress=plain \
               --secret "id=GIT_CREDENTIALS,src=$credentials_file" \
               --secret id=NPM_ID_TOKEN,env=NPM_ID_TOKEN .
