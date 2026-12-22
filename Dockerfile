@@ -4,11 +4,11 @@ WORKDIR /usr/dev
 COPY . .
 RUN yarn install
 
-FROM setup AS check
-RUN yarn check
-
 FROM setup AS analyze
 RUN yarn lint
+
+FROM setup AS check
+RUN yarn check
 
 FROM setup AS test
 RUN yarn test

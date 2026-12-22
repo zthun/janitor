@@ -53,7 +53,7 @@ jobs:
       - run:
           name: Configure git https remote
           command: |
-            git remote set-url origin https://github.com/zthun/janitor.git
+            git remote set-url origin "https://github.com/${CIRCLE_PROJECT_USERNAME}/${CIRCLE_PROJECT_REPONAME}.git"
       - run:
           name: Build all packages
           command: |
