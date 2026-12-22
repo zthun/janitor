@@ -44,35 +44,28 @@ jobs:
 
   release:
     executor: system
+    environment:
+      DOCKER_BUILDKIT: "1"
     steps:
       - checkout:
           method: full
       - run:
-          name: Add support for git https and docker buildkit
+          name: Configure git https remote
           command: |
             git remote set-url origin https://github.com/zthun/janitor.git
-            export DOCKER_BUILDKIT=1
       - run:
           name: Build all packages
           command: |
             docker build --target build --progress=plain .
       - run:
-          name: Grab npm id token
+          name: Authenticate and release updated packages
           command: |
+            : "${GIT_CREDENTIALS:?Missing Git release credentials}"
             NPM_ID_TOKEN="$(circleci run oidc get --claims '{"aud": "npm:registry.npmjs.org"}')"
             test -n "$NPM_ID_TOKEN"
             export NPM_ID_TOKEN
-      - run:
-          name: Set github credentials
-          command: |
-            credentials_file="$(mktemp)"
-            trap 'rm -f "$credentials_file"' EXIT
-            printf '%s\n' "$GIT_CREDENTIALS" > "$credentials_file"
-      - run:
-          name: Release updated packages to npm and create git tags
-          command: |
-            docker build --target release --progress=plain \
-              --secret "id=GIT_CREDENTIALS,src=$credentials_file" \
+            docker buildx build --target release --no-cache-filter release --progress=plain \
+              --secret id=GIT_CREDENTIALS,env=GIT_CREDENTIALS \
               --secret id=NPM_ID_TOKEN,env=NPM_ID_TOKEN .
 
 workflows:
