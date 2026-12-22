@@ -20,7 +20,7 @@ FROM build AS release
 USER root 
 RUN git config --global credential.helper store && \
     git config --global user.name "Circle CI" && \
-    git config --global user.email "circle-ci@zthunworks.com" &&
+    git config --global user.email "circle-ci@zthunworks.com"
 RUN --mount=type=secret,id=GIT_CREDENTIALS,dst=/root/.git-credentials,required=true \
     --mount=type=secret,id=NPM_ID_TOKEN,env=NPM_ID_TOKEN,required=true \
     CIRCLECI=true yarn release
