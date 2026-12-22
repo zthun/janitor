@@ -53,17 +53,14 @@ jobs:
             # Run build first to cache the output.
             export DOCKER_BUILDKIT=1
             docker build --target build --progress=plain .
-
             # Npm authentication
             NPM_ID_TOKEN="$(circleci run oidc get --claims '{"aud": "npm:registry.npmjs.org"}')"
             test -n "$NPM_ID_TOKEN"
             export NPM_ID_TOKEN
-
             # Github authentication
             credentials_file="$(mktemp)"
             trap 'rm -f "$credentials_file"' EXIT
             printf '%s\n' "$GIT_CREDENTIALS" > "$credentials_file"
-            
             # Release the build
             docker build --target release --progress=plain \
               --secret "id=GIT_CREDENTIALS,src=$credentials_file" \
