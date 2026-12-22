@@ -46,23 +46,23 @@ jobs:
     executor: system
     steps:
       - checkout:
-          method: full          
-      - run: 
+          method: full
+      - run:
           name: Add support for git https and docker buildkit
           command: |
             git remote set-url origin https://github.com/zthun/janitor.git
             export DOCKER_BUILDKIT=1
-      - run: 
+      - run:
           name: Build all packages
           command: |
             docker build --target build --progress=plain .
-      - run: 
+      - run:
           name: Grab npm id token
           command: |
             NPM_ID_TOKEN="$(circleci run oidc get --claims '{"aud": "npm:registry.npmjs.org"}')"
             test -n "$NPM_ID_TOKEN"
             export NPM_ID_TOKEN
-      - run: 
+      - run:
           name: Set github credentials
           command: |
             credentials_file="$(mktemp)"
