@@ -24,6 +24,7 @@ jobs:
     steps:
       - run_docker_target:
           target: check
+
   analyze:
     executor: system
     steps:
