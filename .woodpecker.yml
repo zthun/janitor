@@ -23,7 +23,7 @@ steps:
     depends_on: []
     <<: *docker-build
     commands:
-      - docker build --target setup --progress-plain .
+      - docker build --target setup --progress=plain .
 
   - name: check
     depends_on: [setup]
