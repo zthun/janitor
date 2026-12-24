@@ -36,6 +36,10 @@ jobs:
 
 workflows:
   make:
+    # Only run when the pipeline was triggered manually or via the API
+    # (e.g. from Woodpecker). Push and pull request pipelines compile but
+    # never run any jobs.
+    when: pipeline.trigger.type == "api"
     jobs:
       - release:
           context:
