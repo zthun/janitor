@@ -62,12 +62,14 @@ jobs:
           name: Authenticate and release updated packages
           command: |
             : "${GIT_CREDENTIALS:?Missing Git release credentials}"
+            : "${GH_TOKEN:?Missing GitHub token for release creation}"
             NPM_ID_TOKEN="$(circleci run oidc get --claims '{"aud": "npm:registry.npmjs.org"}')"
             test -n "$NPM_ID_TOKEN"
             export NPM_ID_TOKEN
             docker buildx build --target release --no-cache-filter release --progress=plain \
               --secret id=GIT_CREDENTIALS,env=GIT_CREDENTIALS \
-              --secret id=NPM_ID_TOKEN,env=NPM_ID_TOKEN .
+              --secret id=NPM_ID_TOKEN,env=NPM_ID_TOKEN \
+              --secret id=GH_TOKEN,env=GH_TOKEN .
 
 workflows:
   make:
