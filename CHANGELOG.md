@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [21.2.13](https://github.com/zthun/janitor/compare/v21.2.12...v21.2.13) (2026-12-24)
+
+### Reverts
+
+* vite 8.4.5 so yarn can get through the default age gate ([36e01cc](https://github.com/zthun/janitor/commit/36e01cc8afdaae538933b53bbdb7611e3735b472))
+
+
 ## [21.2.12](https://github.com/zthun/janitor/compare/v21.2.11...v21.2.12) (2026-12-24)
 
 **Note:** Version bump only for package @zthun/janitor
