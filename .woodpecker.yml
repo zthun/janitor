@@ -1,0 +1,70 @@
+# Woodpecker pipeline for janitor.
+#
+# Checks, analysis, tests, and builds run here using the host docker daemon
+# (the agent has docker.sock bound). The release step does NOT publish: it
+# triggers a CircleCI pipeline, which performs the npm publish using
+# trusted publishing (OIDC) with the credentials context.
+
+# Shared step template: run docker builds against the host daemon.
+variables:
+  - &docker-build
+    image: docker:cli
+    environment:
+      DOCKER_BUILDKIT: "1"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+
+# Only run the pipeline for pushes and pull requests.
+when:
+  event: [push, pull_request]
+
+steps:
+  - name: setup
+    depends_on: []
+    <<: *docker-build
+    commands:
+      - docker build --target setup --progress=plain .
+
+  - name: check
+    depends_on: [setup]
+    <<: *docker-build
+    commands:
+      - docker build --target check --progress=plain .
+
+  - name: analyze
+    depends_on: [setup]
+    <<: *docker-build
+    commands:
+      - docker build --target analyze --progress=plain .
+
+  - name: test
+    depends_on: [setup]
+    <<: *docker-build
+    commands:
+      - docker build --target test --progress=plain .
+
+  - name: build
+    depends_on: [setup]
+    <<: *docker-build
+    commands:
+      - docker build --target build --progress=plain .
+
+  - name: release
+    depends_on: [check, analyze, test, build]
+    when:
+      event: push
+      branch: latest
+    <<: *docker-build
+    environment:
+      CIRCLE_TOKEN:
+        from_secret: CIRCLE_TOKEN
+    commands:
+      - apk add --no-cache curl
+      - |
+        response=$(curl --silent --show-error --fail \
+          --request POST \
+          --header "Circle-Token: $${CIRCLE_TOKEN}" \
+          --header "Content-Type: application/json" \
+          --data '{"branch": "latest"}' \
+          "https://circleci.com/api/v2/project/gh/zthun/janitor/pipeline")
+        echo "Triggered CircleCI pipeline: $${response}"
