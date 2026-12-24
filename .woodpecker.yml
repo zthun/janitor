@@ -19,28 +19,32 @@ when:
   event: [push, pull_request]
 
 steps:
-  # The four independent steps run in parallel; release waits for all of them.
+  - name: setup
+    depends_on: []
+    <<: *docker-build
+    commands:
+      - docker build --target setup --progress-plain .
 
   - name: check
-    depends_on: []
+    depends_on: [setup]
     <<: *docker-build
     commands:
       - docker build --target check --progress=plain .
 
   - name: analyze
-    depends_on: []
+    depends_on: [setup]
     <<: *docker-build
     commands:
       - docker build --target analyze --progress=plain .
 
   - name: test
-    depends_on: []
+    depends_on: [setup]
     <<: *docker-build
     commands:
       - docker build --target test --progress=plain .
 
   - name: build
-    depends_on: []
+    depends_on: [setup]
     <<: *docker-build
     commands:
       - docker build --target build --progress=plain .
