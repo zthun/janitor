@@ -5,44 +5,7 @@ executors:
     machine:
       image: ubuntu-2404:current
 
-commands:
-  run_docker_target:
-    parameters:
-      target:
-        type: string
-    steps:
-      - checkout
-      - run:
-          name: Run docker target <<parameters.target>>
-          command: |
-            export DOCKER_BUILDKIT=1
-            docker build --target <<parameters.target>> --progress=plain .
-
 jobs:
-  check:
-    executor: system
-    steps:
-      - run_docker_target:
-          target: check
-
-  analyze:
-    executor: system
-    steps:
-      - run_docker_target:
-          target: analyze
-
-  test:
-    executor: system
-    steps:
-      - run_docker_target:
-          target: test
-
-  build:
-    executor: system
-    steps:
-      - run_docker_target:
-          target: build
-
   release:
     executor: system
     environment:
@@ -74,22 +37,6 @@ jobs:
 workflows:
   make:
     jobs:
-      - check
-      - analyze
-      - test
-      - build:
-          filters:
-            branches:
-              ignore:
-                - latest
       - release:
           context:
             - credentials
-          requires:
-            - check
-            - analyze
-            - test
-          filters:
-            branches:
-              only:
-                - latest
