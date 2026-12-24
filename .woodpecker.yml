@@ -12,6 +12,8 @@ steps:
       DOCKER_BUILDKIT: "1"
     commands:
       - docker build --target check --progress=plain .
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
 
   - name: analyze
     image: docker:cli
@@ -19,6 +21,8 @@ steps:
       DOCKER_BUILDKIT: "1"
     commands:
       - docker build --target analyze --progress=plain .
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
 
   - name: test
     image: docker:cli
@@ -26,6 +30,8 @@ steps:
       DOCKER_BUILDKIT: "1"
     commands:
       - docker build --target test --progress=plain .
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
 
   - name: build
     image: docker:cli
@@ -33,6 +39,8 @@ steps:
       DOCKER_BUILDKIT: "1"
     commands:
       - docker build --target build --progress=plain .
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
 
   - name: release
     when:
@@ -42,6 +50,8 @@ steps:
     environment:
       CIRCLE_TOKEN:
         from_secret: CIRCLE_TOKEN
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
     commands:
       - apk add --no-cache curl
       - |
