@@ -6,7 +6,10 @@
 # trusted publishing (OIDC) with the credentials context.
 
 steps:
+  # The four independent steps run in parallel; release waits for all of them.
+
   - name: check
+    depends_on: []
     image: docker:cli
     environment:
       DOCKER_BUILDKIT: "1"
@@ -16,6 +19,7 @@ steps:
       - /var/run/docker.sock:/var/run/docker.sock
 
   - name: analyze
+    depends_on: []
     image: docker:cli
     environment:
       DOCKER_BUILDKIT: "1"
@@ -25,6 +29,7 @@ steps:
       - /var/run/docker.sock:/var/run/docker.sock
 
   - name: test
+    depends_on: []
     image: docker:cli
     environment:
       DOCKER_BUILDKIT: "1"
@@ -34,6 +39,7 @@ steps:
       - /var/run/docker.sock:/var/run/docker.sock
 
   - name: build
+    depends_on: []
     image: docker:cli
     environment:
       DOCKER_BUILDKIT: "1"
@@ -43,6 +49,7 @@ steps:
       - /var/run/docker.sock:/var/run/docker.sock
 
   - name: release
+    depends_on: [check, analyze, test, build]
     when:
       event: push
       branch: latest
