@@ -5,7 +5,8 @@
   "nx": true,
   "command": {
     "publish": {
-      "message": "build(release): publish [skip ci]"
+      "message": "build(release): publish [skip ci]",
+      "createGitHubReleases": true
     }
   },
   "changelogPreset": {
