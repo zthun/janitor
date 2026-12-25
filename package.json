@@ -24,6 +24,7 @@
     "@commitlint/config-angular": "^21.3.0",
     "@types/eslint": "^9.6.1",
     "@types/lodash-es": "^4.17.12",
+    "@types/ms": "^2.1.0",
     "@types/node": "^26.6.12",
     "@vitest/coverage-v8": "^5.1.2",
     "eslint": "^10.17.0",
