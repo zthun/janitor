@@ -1,0 +1,39 @@
+{
+  "name": "@zthun/janitor-cli",
+  "version": "21.2.14",
+  "description": "A command line application for general cleanup and pipeline work for zthun scoped projects.",
+  "type": "module",
+  "bin": {
+    "janitor": "./dist/index.js"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "build": "vite build && yarn pack --filename install.tgz"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/zthun/janitor",
+    "directory": "packages/janitor-cli"
+  },
+  "files": [
+    "dist"
+  ],
+  "dependencies": {
+    "@zthun/janitor-vite": "^21.2.14",
+    "commander": "^15.1.0"
+  },
+  "devDependencies": {
+    "msw": "^3.0.13",
+    "typescript": "^6.0.3",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2",
+    "vitest-mock-extended": "^6.0.1"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "author": "Anthony Bonta"
+}
