@@ -4,7 +4,7 @@
 # (the agent has docker.sock bound). The release step does NOT publish: it
 # triggers a CircleCI pipeline, which performs the npm publish using
 # trusted publishing (OIDC) with the credentials context, then waits for
-# the pipeline to finish and fails if the release job did not succeed.
+# the release workflow to finish and fails if it did not succeed.
 
 # Shared step template: run docker builds against the host daemon.
 variables:
@@ -74,22 +74,19 @@ steps:
           echo "CircleCI did not return a pipeline id" >&2
           exit 1
         fi
-        # Poll until the pipeline reaches the "finished" state.
+        # Poll the release workflow until it reaches a terminal status. The
+        # pipeline-level "state" stays "created" for API-triggered pipelines,
+        # so the workflow status is the reliable signal of completion.
         while :; do
-          state=$(curl --silent --show-error --fail \
+          workflow_status=$(curl --silent --show-error --fail \
             --header "Circle-Token: $${CIRCLE_TOKEN}" \
-            "https://circleci.com/api/v2/pipeline/$${pipeline_id}" | jq -r '.state')
-          echo "Pipeline $${pipeline_id} state: $${state}"
-          if [ "$${state}" = "finished" ]; then
-            break
-          fi
+            "https://circleci.com/api/v2/pipeline/$${pipeline_id}/workflow" | jq -r '.items[0].status')
+          echo "CircleCI workflow status: $${workflow_status}"
+          case "$${workflow_status}" in
+            success|failed|canceled|not_run) break ;;
+          esac
           sleep 30
         done
-        # Confirm the release workflow succeeded, so a failed publish fails this step.
-        workflow_status=$(curl --silent --show-error --fail \
-          --header "Circle-Token: $${CIRCLE_TOKEN}" \
-          "https://circleci.com/api/v2/pipeline/$${pipeline_id}/workflow" | jq -r '.items[0].status')
-        echo "CircleCI workflow status: $${workflow_status}"
         if [ "$${workflow_status}" != "success" ]; then
           echo "CircleCI release did not succeed" >&2
           exit 1
