@@ -18,33 +18,30 @@ export interface IZRunCirclePipeline {
   token: string;
 
   /**
-   * The total number of milliseconds to wait for the
-   * pipeline to return before timing out and failing the command.
+   * The interval string that determines how long to wait for the circle-ci
+   * pipeline to complete.  This will be something like 5m or 1h.
    *
    * If this is falsy, then the circle pipeline is fire and forget.
    *
-   * Any number greater than 0 will poll on circle ci to get the project
-   * status.
-   *
    * Set the {@link interval} property to control how often polling happens.
    */
-  wait?: number;
+  wait?: number | string;
 
   /**
    * The interval, in milliseconds between each polling cycle to wait before querying circle-ci
    * again.  
    *
-   * The minimum interval is 10 seconds.  Any number lower than that
-   * will be the same as 10 seconds.
+   * The minimum interval is 10s.  Any number lower than that
+   * will be the same as 10s.
    *
-   * The maximum is 5 minutes.  Any number greater than that will be the same as
-   * 5 minutes.
+   * The maximum is 5m.  Any number greater than that will be the same as
+   * 5m.
    *
-   * The default interval is 30 seconds.
+   * The default interval is 30s.
    *
    * This has no effect if {@link wait} is falsy.
    */
-  interval?: number;
+  interval?: number | string;
 }
 
 /**
