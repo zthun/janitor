@@ -3,7 +3,8 @@
 # Checks, analysis, tests, and builds run here using the host docker daemon
 # (the agent has docker.sock bound). The release step does NOT publish: it
 # triggers a CircleCI pipeline, which performs the npm publish using
-# trusted publishing (OIDC) with the credentials context.
+# trusted publishing (OIDC) with the credentials context, then waits for
+# the pipeline to finish and fails if the release job did not succeed.
 
 # Shared step template: run docker builds against the host daemon.
 variables:
@@ -51,15 +52,15 @@ steps:
 
   - name: release
     depends_on: [check, analyze, test, build]
+    <<: *docker-build
     when:
       event: push
       branch: latest
-    <<: *docker-build
     environment:
       CIRCLE_TOKEN:
         from_secret: CIRCLE_TOKEN
     commands:
-      - apk add --no-cache curl
+      - apk add --no-cache curl jq
       - |
         response=$(curl --silent --show-error --fail \
           --request POST \
@@ -68,3 +69,28 @@ steps:
           --data '{"branch": "latest"}' \
           "https://circleci.com/api/v2/project/gh/zthun/janitor/pipeline")
         echo "Triggered CircleCI pipeline: $${response}"
+        pipeline_id=$(echo "$${response}" | jq -r '.id')
+        if [ -z "$${pipeline_id}" ] || [ "$${pipeline_id}" = "null" ]; then
+          echo "CircleCI did not return a pipeline id" >&2
+          exit 1
+        fi
+        # Poll until the pipeline reaches the "finished" state.
+        while :; do
+          state=$(curl --silent --show-error --fail \
+            --header "Circle-Token: $${CIRCLE_TOKEN}" \
+            "https://circleci.com/api/v2/pipeline/$${pipeline_id}" | jq -r '.state')
+          echo "Pipeline $${pipeline_id} state: $${state}"
+          if [ "$${state}" = "finished" ]; then
+            break
+          fi
+          sleep 30
+        done
+        # Confirm the release workflow succeeded, so a failed publish fails this step.
+        workflow_status=$(curl --silent --show-error --fail \
+          --header "Circle-Token: $${CIRCLE_TOKEN}" \
+          "https://circleci.com/api/v2/pipeline/$${pipeline_id}/workflow" | jq -r '.items[0].status')
+        echo "CircleCI workflow status: $${workflow_status}"
+        if [ "$${workflow_status}" != "success" ]; then
+          echo "CircleCI release did not succeed" >&2
+          exit 1
+        fi
