@@ -3,6 +3,14 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [21.2.15](https://github.com/zthun/janitor/compare/v21.2.14...v21.2.15) (2026-12-25)
+
+**Note:** Version bump only for package @zthun/janitor
+
+
+
+
+
 ## [21.2.14](https://github.com/zthun/janitor/compare/v21.2.13...v21.2.14) (2026-12-25)
 
 **Note:** Version bump only for package @zthun/janitor
