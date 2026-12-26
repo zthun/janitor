@@ -80,68 +80,17 @@ export class ZRunCirclePipeline {
    */
   public constructor(private _logger: Console) {}
 
-  /**
-   * Invokes the circle-ci api to invoke a pipeline.
-   *
-   * This is equivalent to making an http call to
-   * https://circleci.com/api/v2/project/gh/{org}/{project}/pipeline"
-   *
-   * @param options -
-   *        Options for the run.
-   *
-   * @returns
-   *        The return value depends on whether wait was set to a non
-   *        falsy value.  If wait is falsy, then the return value will be 0
-   *        if a pipeline was created, or 1 if the api call returned a non 200
-   *        code.  If wait is any value greater than 0, then 0 will be returned
-   *        if the circle-ci pipeline completes successfully, and 1 if it fails.
-   *        It also returns 1 if the token is falsy.
-   */
-  public async run(options: IZRunCirclePipelineOptions): Promise<number> {
-    const {
-      org,
-      project,
-      token,
-      branch = "main",
-      wait = "0ms",
-      interval = "30s",
-    } = options;
-
-    if (!token) {
-      this._logger.error("Missing CircleCI token.");
-      return 1;
-    }
-
-    const headers = {
+  private _headers(token: string) {
+    return {
       "Circle-Token": token,
       "Content-Type": "application/json",
     };
+  }
 
-    const response = await fetch(
-      `https://circleci.com/api/v2/project/gh/${org}/${project}/pipeline`,
-      {
-        method: "POST",
-        headers,
-        body: JSON.stringify({ branch }),
-      },
-    );
-
-    if (!response.ok) {
-      const msg = `Failed to trigger the CircleCI pipeline: ${response.status} ${response.statusText}`;
-      this._logger.error(msg);
-      return 1;
-    }
-
-    const pipelineJson = await response.json();
-    const pipeline = pipelineJson as IZCirclePipeline;
-
-    if (!pipeline?.id) {
-      this._logger.error("CircleCI did not return a pipeline id.");
-      return 1;
-    }
-
-    this._logger.log(`Triggered CircleCI pipeline ${pipeline?.id}.`);
-
+  private async _waitForPipelineToFinish(
+    pipeline: IZCirclePipeline,
+    { token, wait = "0ms", interval = "30s" }: IZRunCirclePipelineOptions,
+  ) {
     const intervalMs = Math.max(
       TenSeconds,
       Math.min(FiveMinutes, ms(interval) || 30000),
@@ -158,7 +107,7 @@ export class ZRunCirclePipeline {
     while (Date.now() < deadline) {
       const workflowResponse = await fetch(
         `https://circleci.com/api/v2/pipeline/${pipeline.id}/workflow`,
-        { headers },
+        { headers: this._headers(token) },
       );
 
       if (!workflowResponse.ok) {
@@ -192,5 +141,58 @@ export class ZRunCirclePipeline {
 
     this._logger.error(`CircleCI pipeline did not complete within ${wait}.`);
     return 1;
+  }
+
+  /**
+   * Invokes the circle-ci api to invoke a pipeline.
+   *
+   * This is equivalent to making an http call to
+   * https://circleci.com/api/v2/project/gh/{org}/{project}/pipeline"
+   *
+   * @param options -
+   *        Options for the run.
+   *
+   * @returns
+   *        The return value depends on whether wait was set to a non
+   *        falsy value.  If wait is falsy, then the return value will be 0
+   *        if a pipeline was created, or 1 if the api call returned a non 200
+   *        code.  If wait is any value greater than 0, then 0 will be returned
+   *        if the circle-ci pipeline completes successfully, and 1 if it fails.
+   *        It also returns 1 if the token is falsy.
+   */
+  public async run(options: IZRunCirclePipelineOptions): Promise<number> {
+    const { org, project, token, branch = "main" } = options;
+
+    if (!token) {
+      this._logger.error("Missing CircleCI token.");
+      return 1;
+    }
+
+    const response = await fetch(
+      `https://circleci.com/api/v2/project/gh/${org}/${project}/pipeline`,
+      {
+        method: "POST",
+        headers: this._headers(token),
+        body: JSON.stringify({ branch }),
+      },
+    );
+
+    if (!response.ok) {
+      const msg = `Failed to trigger the CircleCI pipeline: ${response.status} ${response.statusText}`;
+      this._logger.error(msg);
+      return 1;
+    }
+
+    const pipelineJson = await response.json();
+    const pipeline = pipelineJson as IZCirclePipeline;
+
+    if (!pipeline?.id) {
+      this._logger.error("CircleCI did not return a pipeline id.");
+      return 1;
+    }
+
+    this._logger.log(`Triggered CircleCI pipeline ${pipeline?.id}.`);
+
+    return this._waitForPipelineToFinish(pipeline, options);
   }
 }
