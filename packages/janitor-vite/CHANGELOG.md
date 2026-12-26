@@ -3,6 +3,14 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [21.3.3](https://github.com/zthun/janitor/compare/v21.3.1...v21.3.3) (2026-12-26)
+
+**Note:** Version bump only for package @zthun/janitor-vite
+
+
+
+
+
 ## [21.3.1](https://github.com/zthun/janitor/compare/v21.3.0...v21.3.1) (2026-12-26)
 
 **Note:** Version bump only for package @zthun/janitor-vite
