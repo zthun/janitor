@@ -3,6 +3,14 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [21.3.0](https://github.com/zthun/janitor/compare/v21.2.14...v21.3.0) (2026-12-26)
+
+**Note:** Version bump only for package @zthun/janitor-eslint-config
+
+
+
+
+
 ## [21.2.14](https://github.com/zthun/janitor/compare/v21.2.13...v21.2.14) (2026-12-25)
 
 **Note:** Version bump only for package @zthun/janitor-eslint-config
