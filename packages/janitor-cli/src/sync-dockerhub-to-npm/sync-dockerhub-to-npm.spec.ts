@@ -250,7 +250,7 @@ describe("ZSyncDockerHubToNpm", () => {
       expect(docker.push).not.toHaveBeenCalled();
     });
 
-    it("should retag the dist tag when its version does not match dockerhub", async () => {
+    it("should re-tag the dist tag when its version does not match dockerhub", async () => {
       // Arrange.
       tags.list.mockResolvedValue(outdatedTags);
       const target = createTestTarget();
