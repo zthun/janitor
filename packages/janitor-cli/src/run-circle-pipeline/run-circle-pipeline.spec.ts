@@ -52,6 +52,18 @@ describe("ZRunCirclePipeline", () => {
         items: [{ status: "success" }, { status: "canceled" }],
       }),
     ),
+    http.get(
+      "https://circleci.com/api/v2/pipeline/47/workflow",
+      () => new HttpResponse(null, { status: 500 }),
+    ),
+    http.get("https://circleci.com/api/v2/pipeline/48/workflow", () =>
+      HttpResponse.json({
+        items: [{ status: "running" }],
+      }),
+    ),
+    http.get("https://circleci.com/api/v2/pipeline/49/workflow", () =>
+      HttpResponse.json({ items: [] }),
+    ),
   );
 
   beforeAll(() => {
@@ -231,6 +243,71 @@ describe("ZRunCirclePipeline", () => {
 
       // Assert.
       expect(actual).toEqual(1);
+    });
+
+    it("should return 1 if the workflow response does not return a 200 status code", async () => {
+      // Arrange.
+      server.use(
+        http.post(
+          "https://circleci.com/api/v2/project/gh/zthun/janitor/pipeline",
+          () => HttpResponse.json({ id: 47 }),
+        ),
+      );
+      const target = createTestTarget();
+
+      // Act.
+      const actual = await target.run({
+        ...options,
+        wait: "15m",
+        interval: "10s",
+      });
+
+      // Assert.
+      expect(actual).toEqual(1);
+    });
+
+    it("should return 1 if the execution does not complete within the given wait time", async () => {
+      // Arrange.
+      server.use(
+        http.post(
+          "https://circleci.com/api/v2/project/gh/zthun/janitor/pipeline",
+          () => HttpResponse.json({ id: 48 }),
+        ),
+      );
+      const target = createTestTarget();
+
+      // Act.
+      const promise = target.run({
+        ...options,
+        wait: "15m",
+        interval: "10s",
+      });
+      await vi.advanceTimersByTimeAsync(15 * 60 * 1000 + 1000);
+      const actual = await promise;
+
+      // Assert.
+      expect(actual).toEqual(1);
+    });
+
+    it("should return 0 if the pipeline does not have any workflow", async () => {
+      // Arrange.
+      server.use(
+        http.post(
+          "https://circleci.com/api/v2/project/gh/zthun/janitor/pipeline",
+          () => HttpResponse.json({ id: 49 }),
+        ),
+      );
+      const target = createTestTarget();
+
+      // Act.
+      const actual = await target.run({
+        ...options,
+        wait: "15m",
+        interval: "10s",
+      });
+
+      // Assert.
+      expect(actual).toEqual(0);
     });
   });
 });
