@@ -9,7 +9,7 @@ export interface IZContainerTag {
   /**
    * The name of the tag, such as `12.3.0` or `latest`.
    */
-  tag: string;
+  name: string;
 
   /**
    * The images that make up the tag.
