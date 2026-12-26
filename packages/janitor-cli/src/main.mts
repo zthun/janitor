@@ -1,6 +1,8 @@
 #!/usr/bin/env node
 import { Command } from "commander";
 
+import { ZCircleCiPipelineService } from "./circle-ci/circle-ci-pipeline-service.mjs";
+import { ZCircleCiWorkflowService } from "./circle-ci/circle-ci-workflow-service.mjs";
 import { ZContainerTagsServiceDockerHub } from "./container/container-tags-service-docker-hub.mjs";
 import { ZDockerOperationsCli } from "./docker/docker-operations-cli.mjs";
 import { ZNpmPackagesServiceNpmjs } from "./npm/npm-packages-service-npmjs.mjs";
@@ -30,7 +32,9 @@ application
   )
   .option("--branch <branch>", "The target branch.  Defaults to main")
   .action(async (org, project, options) => {
-    const target = new ZRunCirclePipeline(logger);
+    const pipelines = new ZCircleCiPipelineService();
+    const workflows = new ZCircleCiWorkflowService();
+    const target = new ZRunCirclePipeline(logger, pipelines, workflows);
     const token = options.token ?? process.env.CIRCLE_TOKEN ?? "";
 
     process.exitCode = await target.run({
