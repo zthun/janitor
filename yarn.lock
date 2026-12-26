@@ -3297,7 +3297,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@vitest/eslint-plugin@npm:^1.6.28":
+"@vitest/eslint-plugin@npm:^1.6.29":
   version: 1.6.29
   resolution: "@vitest/eslint-plugin@npm:1.6.29"
   dependencies:
@@ -3443,11 +3443,12 @@ __metadata:
   dependencies:
     "@zthun/janitor-vite": "npm:^21.3.3"
     commander: "npm:^15.1.0"
+    lodash-es: "npm:^4.18.1"
     ms: "npm:^2.1.3"
     msw: "npm:^3.0.13"
     tsx: "npm:^4.23.16"
     typescript: "npm:^6.0.3"
-    undici: "npm:^8.4.1"
+    undici: "npm:^8.14.1"
     vite: "npm:^8.4.6"
     vitest: "npm:^5.1.2"
     vitest-mock-extended: "npm:^6.0.1"
@@ -3467,7 +3468,7 @@ __metadata:
     "@eslint/json": "npm:^2.1.2"
     "@eslint/markdown": "npm:^9.1.0"
     "@html-eslint/eslint-plugin": "npm:^0.70.0"
-    "@vitest/eslint-plugin": "npm:^1.6.28"
+    "@vitest/eslint-plugin": "npm:^1.6.29"
     eslint: "npm:^10.17.0"
     eslint-config-prettier: "npm:^10.2.0"
     eslint-plugin-import-x: "npm:^4.20.4"
@@ -8579,7 +8580,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"undici@npm:^8.4.1":
+"undici@npm:^8.14.1, undici@npm:^8.4.1":
   version: 8.14.1
   resolution: "undici@npm:8.14.1"
   checksum: 10c0/ce604ad22d8387b49a97d4e264f7ced1ec8468129baed6da7a9787ee5c90738726d6f14cfc70b983e23c4911df9c6b2f5b4a321ee85520598c0f755e01692d76
