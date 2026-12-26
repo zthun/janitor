@@ -1,6 +1,9 @@
 #!/usr/bin/env node
 import { Command } from "commander";
 
+import { ZDockerOperationsCli } from "./ docker/docker-operations-cli.mjs";
+import { ZContainerTagsServiceDockerHub } from "./container/container-tags-service-docker-hub.mjs";
+import { ZNpmPackagesServiceNpmjs } from "./npm/npm-packages-service-npmjs.mjs";
 import { ZRunCirclePipeline } from "./run-circle-pipeline/run-circle-pipeline.mjs";
 import { ZSyncDockerHubToNpm } from "./sync-dockerhub-to-npm/sync-dockerhub-to-npm.mjs";
 
@@ -67,7 +70,10 @@ application
     "Flag that stops any publishing and just prints what oci containers will be published",
   )
   .action(async (pkg, options) => {
-    const target = new ZSyncDockerHubToNpm(logger);
+    const operations = new ZDockerOperationsCli();
+    const tags = new ZContainerTagsServiceDockerHub();
+    const packages = new ZNpmPackagesServiceNpmjs();
+    const target = new ZSyncDockerHubToNpm(logger, operations, tags, packages);
     const user = options.user ?? process.env.DOCKERHUB_USERNAME ?? "";
     const pass = options.pass ?? process.env.DOCKERHUB_PASSWORD ?? "";
 
