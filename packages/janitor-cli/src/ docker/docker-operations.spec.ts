@@ -3,8 +3,8 @@ import { spawn } from "node:child_process";
 
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { ZDockerCli } from "./docker-cli.mjs";
 import type { IZDockerBuildOptions } from "./docker-operations.mjs";
+import { ZDockerOperationsCli } from "./docker-operations.mjs";
 
 vi.mock("node:child_process", () => ({
   spawn: vi.fn(),
@@ -13,7 +13,7 @@ vi.mock("node:child_process", () => ({
 const mockedSpawn = vi.mocked(spawn);
 
 describe("ZDockerCli", () => {
-  const createTestTarget = () => new ZDockerCli();
+  const createTestTarget = () => new ZDockerOperationsCli();
 
   /**
    * Creates a fake child process that captures the close and error callbacks
