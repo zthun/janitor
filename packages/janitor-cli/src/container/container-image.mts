@@ -1,5 +1,5 @@
 /**
- * An image within an oci container tag on docker hub.
+ * An image within an oci container tag in a docker repository
  */
 export interface IZContainerImage {
   /**

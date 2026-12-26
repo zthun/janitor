@@ -32,7 +32,7 @@ export interface IZDockerBuildOptions {
  */
 export interface IZDockerOperations {
   /**
-   * Logs into docker hub.
+   * Logs in
    *
    * @param user -
    *        The dockerhub username.
@@ -78,7 +78,7 @@ export interface IZDockerOperations {
   tag(image: string, tag: string): Promise<void>;
 
   /**
-   * Pushes an oci container image to docker hub.
+   * Pushes an oci container image to our docker repository.
    *
    * @param image -
    *        The image to push, such as zthun/janitor-cli:12.3.0.

@@ -7,7 +7,7 @@ import type { IZNpmPackagesService } from "../npm/npm-packages-service.mjs";
 /**
  * Options for syncing dockerhub to npm.
  */
-export interface IZSyncDockerHubToNpmOptions {
+export interface IZSyncDockerToNpmOptions {
   /**
    * The name of the package on npm for which an oci container is meant to be built for.
    *
@@ -34,7 +34,7 @@ export interface IZSyncDockerHubToNpmOptions {
    * resulting container would be zthun/janitor-cli.
    *
    * This argument is required if your npm package is not scoped as
-   * docker hub containers must be scoped.
+   * containers must be scoped.
    */
   container?: string;
 
@@ -66,11 +66,11 @@ export interface IZSyncDockerHubToNpmOptions {
 }
 
 /**
- * A utility that syncs npm package releases to oci containers on docker hub.
+ * A utility that syncs npm package releases to oci containers to a docker repository.
  *
  * The point of this is to build an oci container from an actual npm installable
- * package that comes from npm.  For example, if you publish janitor-cli.tgz,
- * then a container for janitor-cli should be
+ * package that comes from npm.  For example, if you publish @zthun/janitor-cli,
+ * then a container for janitor-cli should be zthun/janitor-cli
  *
  * This command first grabs all tags for the given target package on npmjs.com.
  *
@@ -79,7 +79,7 @@ export interface IZSyncDockerHubToNpmOptions {
  * somewhere in you ci/cd system.  There's no webhook or trigger on npm to say,
  * hey, a new package was published.  
  */
-export class ZSyncDockerHubToNpm {
+export class ZSyncDockerToNpm {
   /**
    * Initializes a new instance of this object.
    *
@@ -99,7 +99,7 @@ export class ZSyncDockerHubToNpm {
   ) {}
 
   /**
-   * Resolves the docker hub container name for a package.
+   * Resolves the container name for a package.
    *
    * @param pkg -
    *        The npm package name, including the @ scope.
@@ -204,7 +204,7 @@ export class ZSyncDockerHubToNpm {
     file = "Dockerfile",
     target,
     dryRun = false,
-  }: IZSyncDockerHubToNpmOptions): Promise<number> {
+  }: IZSyncDockerToNpmOptions): Promise<number> {
     try {
       const repo = this._resolveContainer(pkg, container);
       const npmPackage = await this._npmPackagesService.get(pkg);

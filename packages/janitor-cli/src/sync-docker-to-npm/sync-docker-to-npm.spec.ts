@@ -6,8 +6,8 @@ import type { IZContainerTag } from "../container/container-tag.mjs";
 import type { IZContainerTagsService } from "../container/container-tags-service.mjs";
 import type { IZNpmPackage } from "../npm/npm-package.mjs";
 import type { IZNpmPackagesService } from "../npm/npm-packages-service.mjs";
-import type { IZSyncDockerHubToNpmOptions } from "./sync-dockerhub-to-npm.mjs";
-import { ZSyncDockerHubToNpm } from "./sync-dockerhub-to-npm.mjs";
+import type { IZSyncDockerToNpmOptions } from "./sync-docker-to-npm.mjs";
+import { ZSyncDockerToNpm } from "./sync-docker-to-npm.mjs";
 
 describe("ZSyncDockerHubToNpm", () => {
   const pkg = "@zthun/janitor-cli";
@@ -15,7 +15,7 @@ describe("ZSyncDockerHubToNpm", () => {
   const pass = "S0m3-f@ke-pa$$w0rd";
   const container = "zthun/janitor-cli";
 
-  const options: IZSyncDockerHubToNpmOptions = { pkg, user, pass };
+  const options: IZSyncDockerToNpmOptions = { pkg, user, pass };
 
   const npmPackage: IZNpmPackage = {
     "dist-tags": { latest: "12.3.0" },
@@ -60,12 +60,12 @@ describe("ZSyncDockerHubToNpm", () => {
   });
 
   const createTestTarget = () =>
-    new ZSyncDockerHubToNpm(logger, docker, tags, npm);
+    new ZSyncDockerToNpm(logger, docker, tags, npm);
 
   describe("Failed to sync", () => {
     it("should return 1 if the package is not scoped and no container is provided", async () => {
       // Arrange.
-      const unscoped: IZSyncDockerHubToNpmOptions = {
+      const unscoped: IZSyncDockerToNpmOptions = {
         ...options,
         pkg: "janitor-cli",
       };
@@ -269,7 +269,7 @@ describe("ZSyncDockerHubToNpm", () => {
 
     it("should use the container option when the package is not scoped", async () => {
       // Arrange.
-      const unscoped: IZSyncDockerHubToNpmOptions = {
+      const unscoped: IZSyncDockerToNpmOptions = {
         ...options,
         pkg: "janitor-cli",
         container,

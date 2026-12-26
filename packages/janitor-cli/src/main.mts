@@ -5,7 +5,7 @@ import { ZDockerOperationsCli } from "./ docker/docker-operations-cli.mjs";
 import { ZContainerTagsServiceDockerHub } from "./container/container-tags-service-docker-hub.mjs";
 import { ZNpmPackagesServiceNpmjs } from "./npm/npm-packages-service-npmjs.mjs";
 import { ZRunCirclePipeline } from "./run-circle-pipeline/run-circle-pipeline.mjs";
-import { ZSyncDockerHubToNpm } from "./sync-dockerhub-to-npm/sync-dockerhub-to-npm.mjs";
+import { ZSyncDockerToNpm } from "./sync-docker-to-npm/sync-docker-to-npm.mjs";
 
 const logger = console;
 const application = new Command();
@@ -42,7 +42,7 @@ application
   });
 
 application
-  .command("sync-dockerhub-to-npm")
+  .command("sync-docker-to-npm")
   .description("Syncs an npm package to construct tagged oci containers")
   .argument(
     "<pkg>",
@@ -73,7 +73,7 @@ application
     const operations = new ZDockerOperationsCli();
     const tags = new ZContainerTagsServiceDockerHub();
     const packages = new ZNpmPackagesServiceNpmjs();
-    const target = new ZSyncDockerHubToNpm(logger, operations, tags, packages);
+    const target = new ZSyncDockerToNpm(logger, operations, tags, packages);
     const user = options.user ?? process.env.DOCKERHUB_USERNAME ?? "";
     const pass = options.pass ?? process.env.DOCKERHUB_PASSWORD ?? "";
 

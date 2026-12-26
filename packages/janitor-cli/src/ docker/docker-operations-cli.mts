@@ -47,7 +47,7 @@ export class ZDockerOperationsCli implements IZDockerOperations {
   }
 
   /**
-   * Logs into docker hub through the docker cli.
+   * Logs in through the docker cli.
    */
   public login(user: string, pass: string): Promise<void> {
     return this._run(["login", "--username", user, "--password-stdin"], pass);
