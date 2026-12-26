@@ -298,6 +298,78 @@ describe("ZRunCirclePipeline", () => {
       expect(actual).toEqual(1);
     });
 
+    it("should keep polling if the workflow response returns a 404 while the pipeline is being created", async () => {
+      // Arrange.
+      let workflowCalls = 0;
+      server.use(
+        http.post(
+          "https://circleci.com/api/v2/project/gh/zthun/janitor/pipeline",
+          () => HttpResponse.json({ id: 57 }),
+        ),
+        http.get("https://circleci.com/api/v2/pipeline/57/workflow", () => {
+          workflowCalls += 1;
+          return workflowCalls <= 1
+            ? new HttpResponse(null, { status: 404 })
+            : HttpResponse.json({ items: [{ status: "success" }] });
+        }),
+        http.get("https://circleci.com/api/v2/pipeline/57", () =>
+          HttpResponse.json({ id: "57", state: "pending" }),
+        ),
+      );
+      const target = createTestTarget();
+
+      // Act.
+      const promise = target.run({
+        ...options,
+        wait: "15m",
+        interval: "10s",
+      });
+      await vi.advanceTimersByTimeAsync(10 * 1000 + 1000);
+      const actual = await promise;
+
+      // Assert.
+      expect(actual).toEqual(0);
+      expect(workflowCalls).toEqual(2);
+    });
+
+    it("should keep polling if the pipeline state response returns a 404 while the pipeline is being created", async () => {
+      // Arrange.
+      let workflowCalls = 0;
+      let pipelineCalls = 0;
+      server.use(
+        http.post(
+          "https://circleci.com/api/v2/project/gh/zthun/janitor/pipeline",
+          () => HttpResponse.json({ id: 58 }),
+        ),
+        http.get("https://circleci.com/api/v2/pipeline/58/workflow", () => {
+          workflowCalls += 1;
+          return workflowCalls <= 1
+            ? HttpResponse.json({ items: [] })
+            : HttpResponse.json({ items: [{ status: "success" }] });
+        }),
+        http.get("https://circleci.com/api/v2/pipeline/58", () => {
+          pipelineCalls += 1;
+          return pipelineCalls <= 1
+            ? new HttpResponse(null, { status: 404 })
+            : HttpResponse.json({ id: "58", state: "pending" });
+        }),
+      );
+      const target = createTestTarget();
+
+      // Act.
+      const promise = target.run({
+        ...options,
+        wait: "15m",
+        interval: "10s",
+      });
+      await vi.advanceTimersByTimeAsync(10 * 1000 + 1000);
+      const actual = await promise;
+
+      // Assert.
+      expect(actual).toEqual(0);
+      expect(pipelineCalls).toEqual(1);
+    });
+
     it("should return 1 if the execution does not complete within the given wait time", async () => {
       // Arrange.
       server.use(

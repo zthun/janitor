@@ -100,8 +100,9 @@ export class ZRunCirclePipeline {
    *        The circle token.
    *
    * @returns
-   *        The aggregated workflows across all pages, or null if any page
-   *        request failed.
+   *        The aggregated workflows across all pages, an empty list when the
+   *        pipeline is not available yet because CircleCI creates pipelines
+   *        asynchronously, or null if any page request failed.
    */
   private async _fetchAllWorkflows(
     pipeline: IZCirclePipeline,
@@ -119,6 +120,13 @@ export class ZRunCirclePipeline {
         `https://circleci.com/api/v2/pipeline/${pipeline.id}/workflow${query}`,
         { headers: this._headers(token) },
       );
+
+      // CircleCI creates pipelines asynchronously, so a 404 right after
+      // triggering the pipeline means that it is not available yet.  Treat
+      // this as if there are no workflows and keep polling.
+      if (workflowResponse.status === 404) {
+        return [];
+      }
 
       if (!workflowResponse.ok) {
         const msg = `Failed to query the CircleCI pipeline: ${workflowResponse.status} ${workflowResponse.statusText}`;
@@ -183,18 +191,23 @@ export class ZRunCirclePipeline {
           { headers: this._headers(token) },
         );
 
-        if (!pipelineResponse.ok) {
+        // CircleCI creates pipelines asynchronously, so a 404 means that the
+        // pipeline is not available yet.  Keep polling until it appears.
+        if (pipelineResponse.status === 404) {
+          const msg = `CircleCI pipeline ${pipeline.id} is not available yet.`;
+          this._logger.log(msg);
+        } else if (!pipelineResponse.ok) {
           const msg = `Failed to query the CircleCI pipeline: ${pipelineResponse.status} ${pipelineResponse.statusText}`;
           this._logger.error(msg);
           return 1;
-        }
+        } else {
+          const pipelineJson = await pipelineResponse.json();
+          const pipelineState = pipelineJson as IZCirclePipeline;
 
-        const pipelineJson = await pipelineResponse.json();
-        const pipelineState = pipelineJson as IZCirclePipeline;
-
-        if (isPipelineErrored(pipelineState)) {
-          this._logger.error("CircleCI pipeline errored.");
-          return 1;
+          if (isPipelineErrored(pipelineState)) {
+            this._logger.error("CircleCI pipeline errored.");
+            return 1;
+          }
         }
       }
 
