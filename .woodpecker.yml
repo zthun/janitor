@@ -67,8 +67,8 @@ steps:
       # Build the CLI from this workspace and install the locally packed
       # tarball, so the pipeline is triggered by the code being released
       # rather than by whatever version happens to be on npm.  This is the only
-      # repository where this has to happen - All other repos that reuse the 
-      # janitor-cli can just npm install --global @zthun/janitor-cli and run the 
+      # repository where this has to happen - All other repos that reuse the
+      # janitor-cli can just npm install --global @zthun/janitor-cli and run the
       # utilities directly.
       - npm install --global corepack
       - corepack enable
