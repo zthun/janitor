@@ -55,10 +55,13 @@ describe("ZDockerCli", () => {
       const { child, close } = createFakeChild();
       mockedSpawn.mockReturnValue(child);
       const target = createTestTarget();
-      const options: IZDockerBuildOptions = { version: "12.3.0" };
+      const options: IZDockerBuildOptions = {
+        version: "12.3.0",
+        file: "dockerfile.janitor-cli",
+      };
 
       // Act.
-      const promise = target.build("Dockerfile", "zthun/janitor-cli", options);
+      const promise = target.build("zthun/janitor-cli", options);
       close(0);
       const actual = await promise;
 
@@ -73,7 +76,7 @@ describe("ZDockerCli", () => {
           "-t",
           "zthun/janitor-cli:12.3.0",
           "-f",
-          "Dockerfile",
+          "dockerfile.janitor-cli",
           ".",
         ],
         { stdio: "inherit" },
@@ -91,7 +94,7 @@ describe("ZDockerCli", () => {
       };
 
       // Act.
-      const promise = target.build("Dockerfile", "zthun/janitor-cli", options);
+      const promise = target.build("zthun/janitor-cli", options);
       close(0);
       const actual = await promise;
 
@@ -122,7 +125,7 @@ describe("ZDockerCli", () => {
       const target = createTestTarget();
 
       // Act.
-      const promise = target.build("Dockerfile", "zthun/janitor-cli");
+      const promise = target.build("zthun/janitor-cli");
       close(1);
       const actual = await promise;
 
@@ -137,7 +140,7 @@ describe("ZDockerCli", () => {
       const target = createTestTarget();
 
       // Act.
-      const promise = target.build("Dockerfile", "zthun/janitor-cli");
+      const promise = target.build("zthun/janitor-cli");
       error(new Error("docker not found"));
       const actual = await promise;
 

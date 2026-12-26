@@ -48,11 +48,10 @@ export class ZDockerCli implements IZDockerOperations {
    * Builds an oci container through the docker cli.
    */
   public build(
-    file: string,
     container: string,
     options: IZDockerBuildOptions = {},
   ): Promise<boolean> {
-    const { version = "latest", target } = options;
+    const { file = "Dockerfile", version = "latest", target } = options;
 
     const args = [
       "build",

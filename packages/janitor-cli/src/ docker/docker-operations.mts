@@ -3,6 +3,13 @@
  */
 export interface IZDockerBuildOptions {
   /**
+   * The target dockerfile.
+   *
+   * Defaults to dockerfile.
+   */
+  file?: string;
+
+  /**
    * The dockerfile stage to build for multi-stage builds, or
    * undefined to build the default stage.
    */
@@ -41,20 +48,13 @@ export interface IZDockerOperations {
   /**
    * Builds an oci container for a version of an npm package.
    *
-   * @param file -
-   *        The path to the dockerfile to build from.
-   *
    * @param container -
    *        The name of the container to build, such as zthun/janitor-cli.
    *
    * @returns
    *        `true` if the build succeeded, otherwise `false`.
    */
-  build(
-    file: string,
-    container: string,
-    options?: IZDockerBuildOptions,
-  ): Promise<boolean>;
+  build(container: string, options?: IZDockerBuildOptions): Promise<boolean>;
 
   /**
    * Tags an existing oci container image with a new tag.
