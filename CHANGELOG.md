@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [21.3.5](https://github.com/zthun/janitor/compare/v21.3.4...v21.3.5) (2026-12-26)
+
+### Bug Fixes
+
+* pipeline creation is async ([b17e49c](https://github.com/zthun/janitor/commit/b17e49c7663bcc11c70b8f854dc98f311c97c429))
+
+
 ## [21.3.4](https://github.com/zthun/janitor/compare/v21.3.3...v21.3.4) (2026-12-26)
 
 ### Bug Fixes
