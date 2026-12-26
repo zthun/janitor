@@ -77,4 +77,3 @@ steps:
       - yarn workspace @zthun/janitor-cli pack
       - npm install --global ./packages/janitor-cli/package.tgz
       - janitor run-circle-pipeline zthun janitor --branch latest --wait 15m
-        --interval 30s
