@@ -1,3 +1,9 @@
+import type { IZDockerOperations } from "../ docker/docker-operations.mjs";
+import type { IZContainerTag } from "../container/container-tag.mjs";
+import type { IZContainerTagsService } from "../container/container-tags-service.mjs";
+import type { IZNpmPackage } from "../npm/npm-package.mjs";
+import type { IZNpmPackagesService } from "../npm/npm-packages-service.mjs";
+
 /**
  * Options for syncing dockerhub to npm.
  */
@@ -79,11 +85,110 @@ export class ZSyncDockerHubToNpm {
    *
    * @param _logger -
    *        The logger to write status to.
+   *
+   * @param _dockerOperations -
+   *        The docker operations used to build and publish containers.
+   * @param _containerTagsService
+   *        The service used to retrieve tags and existing information about a container.
    */
-  public constructor(private _logger: Console) {}
+  public constructor(
+    private _logger: Console,
+    private _dockerOperations: IZDockerOperations,
+    private _containerTagsService: IZContainerTagsService,
+    private _npmPackagesService: IZNpmPackagesService,
+  ) {}
+
+  /**
+   * Resolves the docker hub container name for a package.
+   *
+   * @param pkg -
+   *        The npm package name, including the @ scope.
+   *
+   * @param container -
+   *        The explicitly provided container name.
+   *
+   * @returns
+   *        The container name with the @ scope removed.
+   *
+   * @throws
+   *        Throws an error if the container is falsy and the package is no
+   *        scoped.
+   */
+  private _resolveContainer(pkg: string, container: string | null | undefined) {
+    if (container) {
+      return container;
+    }
+
+    if (pkg.startsWith("@")) {
+      return pkg.slice(1);
+    }
+
+    const msg = `Package ${pkg} is not scoped. A container option is required for unscoped packages`;
+    throw new Error(msg);
+  }
+
+  private _resolveBuildsToCreate(
+    repo: string,
+    npmPackage: IZNpmPackage,
+    tags: IZContainerTag[],
+  ) {
+    const versions = Object.keys(npmPackage.versions);
+    const tagNames = new Set(tags.map((tag) => tag.name));
+    const builds: string[] = [];
+
+    for (const version of versions) {
+      if (!tagNames.has(version)) {
+        builds.push(version);
+        this._logger.log(`${repo}:${version} will be published to dockerhub`);
+      }
+    }
+
+    return builds;
+  }
+
+  private _resolveUpdatesToMake(
+    repo: string,
+    npmPackage: IZNpmPackage,
+    tags: IZContainerTag[],
+  ) {
+    const labels = Object.entries(npmPackage["dist-tags"]);
+
+    // Every dist tag that does not already match the version on dockerhub
+    // needs to be updated to the matched version.
+    const updates: { tag: string; version: string }[] = [];
+
+    for (const [tag, version] of labels) {
+      const dockerTag = tags.find((item) => item.name === tag);
+      const versionTag = tags.find((item) => item.name === version);
+
+      if (
+        dockerTag &&
+        versionTag &&
+        dockerTag.images?.[0]?.digest !== versionTag.images?.[0]?.digest
+      ) {
+        updates.push({ tag, version });
+        this._logger.log(`${repo}:${tag} will be updated to ${version}`);
+      }
+    }
+
+    return updates;
+  }
 
   /**
    * Runs the command.
+   *
+   * The command performs the following steps:
+   *
+   * 1. Get the version history for the package from npm.
+   * 2. Get the tags for the container from dockerhub.
+   * 3. For every npm version missing from dockerhub, build a container tagged
+   *    with that version.  Builds do not happen on a dry run.
+   * 4. Get the dist-tags for the package from npm.
+   * 5. For each dist tag whose version does not match dockerhub, update the
+   *    container tag to the matched version.  Tag updates do not happen on a
+   *    dry run.
+   * 6. Print all containers that will be published.
+   * 7. Publish all pending containers when the dry run flag is not set.
    *
    * @param options -
    *        The options for the command.
@@ -91,8 +196,44 @@ export class ZSyncDockerHubToNpm {
    * @returns
    *        This command outputs 0 for success, and non-zero for failure.
    */
-  public run(options: IZSyncDockerHubToNpmOptions): Promise<number> {
-    this._logger.error("Not implemented yet");
-    return Promise.resolve(1);
+  public async run({
+    pkg,
+    user,
+    pass,
+    container,
+    file = "Dockerfile",
+    target,
+    dryRun = false,
+  }: IZSyncDockerHubToNpmOptions): Promise<number> {
+    try {
+      const repo = this._resolveContainer(pkg, container);
+      const npmPackage = await this._npmPackagesService.get(pkg);
+      const tags = await this._containerTagsService.list(repo);
+      const builds = this._resolveBuildsToCreate(repo, npmPackage, tags);
+      const updates = this._resolveUpdatesToMake(repo, npmPackage, tags);
+
+      if (dryRun || (builds.length === 0 && updates.length === 0)) {
+        return 0;
+      }
+
+      await this._dockerOperations.login(user, pass);
+
+      for (const version of builds) {
+        await this._dockerOperations.build(repo, { version, target, file });
+        await this._dockerOperations.push(`${repo}:${version}`);
+      }
+
+      for (const { tag, version } of updates) {
+        const to = `${repo}:${version}`;
+        const from = `${repo}:${tag}`;
+        await this._dockerOperations.tag(to, from);
+        await this._dockerOperations.push(from);
+      }
+
+      return 0;
+    } catch (e) {
+      this._logger.error(e);
+      return 1;
+    }
   }
 }
