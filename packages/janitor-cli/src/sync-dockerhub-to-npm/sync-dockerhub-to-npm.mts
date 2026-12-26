@@ -26,6 +26,9 @@ export interface IZSyncDockerHubToNpmOptions {
    *
    * For example, if package is @zthun/janitor-cli, then the
    * resulting container would be zthun/janitor-cli.
+   *
+   * This argument is required if your npm package is not scoped as
+   * docker hub containers must be scoped.
    */
   container?: string;
 
