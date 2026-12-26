@@ -31,6 +31,7 @@
     "msw": "^3.0.13",
     "tsx": "^4.23.16",
     "typescript": "^6.0.3",
+    "undici": "^8.4.1",
     "vite": "^8.4.6",
     "vitest": "^5.1.2",
     "vitest-mock-extended": "^6.0.1"
