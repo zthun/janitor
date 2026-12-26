@@ -2,7 +2,7 @@ import { http, HttpResponse } from "msw";
 import { setupServer } from "msw/node";
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 
-import { ZContainerTagServiceDockerHub } from "./container-tag-service-docker-hub.mjs";
+import { ZContainerTagsServiceDockerHub } from "./container-tags-service-docker-hub.mjs";
 
 describe("ZContainerTagServiceDockerHub", () => {
   const container = "zthun/janitor-cli";
@@ -74,7 +74,7 @@ describe("ZContainerTagServiceDockerHub", () => {
     server.close();
   });
 
-  const createTestTarget = () => new ZContainerTagServiceDockerHub();
+  const createTestTarget = () => new ZContainerTagsServiceDockerHub();
 
   it("should retrieve all pages of tags for the given container", async () => {
     // Arrange.

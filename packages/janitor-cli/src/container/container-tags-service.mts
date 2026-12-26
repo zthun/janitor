@@ -3,7 +3,7 @@ import type { IZContainerTag } from "./container-tag.mjs";
 /**
  * A service that retrieves tags for an oci container.
  */
-export interface IZContainerTagService {
+export interface IZContainerTagsService {
   /**
    * Lists all tags in the repository.
    *
