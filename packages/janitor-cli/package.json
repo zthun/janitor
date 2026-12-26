@@ -23,7 +23,7 @@
     "dist"
   ],
   "dependencies": {
-    "@zthun/janitor-vite": "^21.2.14",
+    "@zthun/janitor-vite": "^21.3.0",
     "commander": "^15.1.0",
     "ms": "^2.1.3"
   },

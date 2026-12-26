@@ -3,12 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
-## [21.2.15](https://github.com/zthun/janitor/compare/v21.2.14...v21.2.15) (2026-12-25)
+# [21.3.0](https://github.com/zthun/janitor/compare/v21.2.14...v21.3.0) (2026-12-26)
 
-**Note:** Version bump only for package @zthun/janitor
+### Features
 
-
-
+* janitor-cli adds utilities for zthun scoped app pipelines ([1e27bfc](https://github.com/zthun/janitor/commit/1e27bfc72bc2d408a07bee53ba2177252be94091))
+* run circle pipeline runs a circle-ci pipeline ([a9684b8](https://github.com/zthun/janitor/commit/a9684b83bb6f1399b5fa07c263f74028d6e6e339))
 
 
 ## [21.2.14](https://github.com/zthun/janitor/compare/v21.2.13...v21.2.14) (2026-12-25)
