@@ -170,20 +170,35 @@ export class ZRunCirclePipeline {
       const workflowsJson = await workflowResponse.json();
       const workflows = workflowsJson as IZCircleItems<IZCircleWorkflow>;
 
-      const status = workflows?.items?.[0]?.status;
-      this._logger.log(`CircleCI workflow status: ${status}`);
+      const items = workflows?.items ?? [];
 
-      if (status === ZCircleWorkflowStatus.Success) {
-        return 0;
+      for (const workflow of items) {
+        this._logger.log(
+          `CircleCI workflow ${workflow?.name} status: ${workflow?.status}`,
+        );
       }
 
-      if (
-        status === ZCircleWorkflowStatus.Failed ||
-        status === ZCircleWorkflowStatus.NotRun ||
-        status === ZCircleWorkflowStatus.Canceled
-      ) {
-        this._logger.error(`Pipeline failed with status, ${status}`);
+      const failed = items.some(
+        (workflow) =>
+          workflow?.status === ZCircleWorkflowStatus.Failed ||
+          workflow?.status === ZCircleWorkflowStatus.Canceled,
+      );
+
+      if (failed) {
+        this._logger.error("Pipeline failed.");
         return 1;
+      }
+
+      const allComplete =
+        items.length > 0 &&
+        items.every(
+          (workflow) =>
+            workflow?.status === ZCircleWorkflowStatus.Success ||
+            workflow?.status === ZCircleWorkflowStatus.NotRun,
+        );
+
+      if (allComplete) {
+        return 0;
       }
 
       await new Promise((resolve) => setTimeout(resolve, intervalMs));

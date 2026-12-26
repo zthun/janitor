@@ -37,6 +37,21 @@ describe("ZRunCirclePipeline", () => {
     http.get("https://circleci.com/api/v2/pipeline/42/workflow", () =>
       HttpResponse.json({ items: [{ status: "success" }] }),
     ),
+    http.get("https://circleci.com/api/v2/pipeline/43/workflow", () =>
+      HttpResponse.json({
+        items: [{ status: "success" }, { status: "failed" }],
+      }),
+    ),
+    http.get("https://circleci.com/api/v2/pipeline/44/workflow", () =>
+      HttpResponse.json({
+        items: [{ status: "success" }, { status: "not_run" }],
+      }),
+    ),
+    http.get("https://circleci.com/api/v2/pipeline/45/workflow", () =>
+      HttpResponse.json({
+        items: [{ status: "success" }, { status: "canceled" }],
+      }),
+    ),
   );
 
   beforeAll(() => {
@@ -99,6 +114,23 @@ describe("ZRunCirclePipeline", () => {
       // Assert.
       expect(actual).toEqual(1);
     });
+
+    it("should return 1 if the server responds with null json", async () => {
+      // Arrange.
+      server.use(
+        http.post(
+          "https://circleci.com/api/v2/project/gh/zthun/janitor/pipeline",
+          () => HttpResponse.json(null),
+        ),
+      );
+      const target = createTestTarget();
+
+      // Act.
+      const actual = await target.run(options);
+
+      // Assert.
+      expect(actual).toEqual(1);
+    });
   });
 
   describe("Success - fire and forget", () => {
@@ -138,25 +170,67 @@ describe("ZRunCirclePipeline", () => {
       vi.useRealTimers();
     });
 
-    it.todo(
-      "should return 0 if the pipeline waits for a response and succeeds",
-      async () => {
-        // Arrange.
-        const target = createTestTarget();
+    it("should return 0 if all workflows are in the success or not run state", async () => {
+      // Arrange.
+      server.use(
+        http.post(
+          "https://circleci.com/api/v2/project/gh/zthun/janitor/pipeline",
+          () => HttpResponse.json({ id: 44 }),
+        ),
+      );
+      const target = createTestTarget();
 
-        // Act.
-        const promise = target.run({
-          ...options,
-          wait: "15m",
-          interval: "10s",
-        });
-        vi.advanceTimersByTime(10100);
+      // Act.
+      const actual = await target.run({
+        ...options,
+        wait: "15m",
+        interval: "10s",
+      });
 
-        const actual = await promise;
+      // Assert.
+      expect(actual).toEqual(0);
+    });
 
-        // Assert.
-        expect(actual).toEqual(0);
-      },
-    );
+    it("should return 1 if any workflow is in the failed state", async () => {
+      // Arrange.
+      server.use(
+        http.post(
+          "https://circleci.com/api/v2/project/gh/zthun/janitor/pipeline",
+          () => HttpResponse.json({ id: 43 }),
+        ),
+      );
+      const target = createTestTarget();
+
+      // Act.
+      const actual = await target.run({
+        ...options,
+        wait: "15m",
+        interval: "10s",
+      });
+
+      // Assert.
+      expect(actual).toEqual(1);
+    });
+
+    it("should return 1 if any workflow is in the canceled state", async () => {
+      // Arrange.
+      server.use(
+        http.post(
+          "https://circleci.com/api/v2/project/gh/zthun/janitor/pipeline",
+          () => HttpResponse.json({ id: 45 }),
+        ),
+      );
+      const target = createTestTarget();
+
+      // Act.
+      const actual = await target.run({
+        ...options,
+        wait: "15m",
+        interval: "10s",
+      });
+
+      // Assert.
+      expect(actual).toEqual(1);
+    });
   });
 });
