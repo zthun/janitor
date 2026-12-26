@@ -52,3 +52,75 @@ export const typescript: Config[];
 
 /** Recommended lint rules for YAML files. */
 export const yaml: Config[];
+
+/**
+ * JavaScript specific extensions.
+ */
+export const ExtJs: string[];
+
+/**
+ * TypeScript specific extensions.
+ */
+export const ExtTs: string[];
+
+/**
+ * JSX (React) specific extensions.
+ */
+export const ExtJsx: string[];
+
+/**
+ * TSX (React) specific extensions.
+ */
+export const ExtTsx: string[];
+
+/**
+ * A combination of all the JavaScript language based extensions.
+ */
+export const ExtEs: string[];
+
+/**
+ * CSS specific extensions.
+ */
+export const ExtCss: string[];
+
+/**
+ * HTML specific extensions.
+ */
+export const ExtHtml: string[];
+
+/**
+ * Markdown specific extensions.
+ */
+export const ExtMd: string[];
+
+/**
+ * JSON specific extensions.
+ */
+export const ExtJson: string[];
+
+/**
+ * Yaml specific extensions.
+ */
+export const ExtYaml: string[];
+
+/**
+ * Generates the file patterns for the given extensions.
+ *
+ * @param extensions -
+ *        The extensions to generate the file patterns for.
+ *
+ * @returns
+ *        A glob pattern for each extension string provided.
+ */
+export function files(...extensions: string[]): string[];
+
+/**
+ * Generates the test file patterns for given extensions.
+ *
+ * @param extensions -
+ *        The extensions to generate the test file patterns for.
+ *
+ * @returns
+ *        A glob pattern for test files for each extension string provided.
+ */
+export function filesTest(...extensions: string[]): string[];
