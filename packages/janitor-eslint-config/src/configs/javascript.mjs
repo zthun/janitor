@@ -7,9 +7,11 @@ import _unused from "eslint-plugin-unused-imports";
 import { ExtEs, files } from "../files/files.mjs";
 
 /**
- * Adds javascript linting to your project.
+ * Adds JavaScript linting to your project.
  *
- * You will most likely always need this one.
+ * Lints JavaScript-family files, checks declared dependencies, sorts imports
+ * and exports, and flags unused imports. You will most likely always need
+ * this one.
  */
 export const javascript = defineConfig([
   {

@@ -24,7 +24,7 @@ export const ExtTsx = ["tsx", "mtsx", "ctsx"];
 export const ExtEs = [...ExtJs, ...ExtJsx, ...ExtTs, ...ExtTsx];
 
 /**
- * CSS specific extensions
+ * CSS specific extensions.
  */
 export const ExtCss = ["css"];
 
@@ -39,7 +39,7 @@ export const ExtHtml = ["html", "htm"];
 export const ExtMd = ["md"];
 
 /**
- * Json specific extensions
+ * JSON specific extensions
  */
 export const ExtJson = ["json", "jsonc", "json5"];
 

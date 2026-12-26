@@ -1,7 +1,8 @@
 import { defineConfig, globalIgnores } from "eslint/config";
 
 /**
- * Adds the standard global ignores.
+ * Adds the standard global ignores for build output, dependencies, coverage,
+ * changelogs, and generated tool metadata.
  */
 export const ignores = defineConfig([
   globalIgnores([

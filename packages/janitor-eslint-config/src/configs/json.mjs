@@ -4,7 +4,7 @@ import { defineConfig } from "eslint/config";
 import { ExtJson, files } from "../files/files.mjs";
 
 /**
- * Adds json linting to your project.
+ * Adds JSON, JSONC, and JSON5 linting to your project.
  */
 export const json = defineConfig([
   {

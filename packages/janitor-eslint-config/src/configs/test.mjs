@@ -4,7 +4,7 @@ import { defineConfig } from "eslint/config";
 import { ExtEs, filesTest } from "../files/files.mjs";
 
 /**
- * Adds linting for vitest.
+ * Adds linting for Vitest test files.
  */
 export const test = defineConfig([
   {

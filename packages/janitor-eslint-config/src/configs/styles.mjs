@@ -4,7 +4,7 @@ import { defineConfig } from "eslint/config";
 import { ExtCss, files } from "../files/files.mjs";
 
 /**
- * Adds linting for css.
+ * Adds linting for CSS.
  */
 export const styles = defineConfig([
   {

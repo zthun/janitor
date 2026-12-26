@@ -20,7 +20,7 @@ export const environments = {
    */
   browser: [...environment(globals.browser)],
   /**
-   * Adds support for node globals and node built in apis.
+   * Adds support for Node.js globals and Node.js built-in APIs.
    */
   node: [...environment(globals.node), ...environment(globals.nodeBuiltin)],
 };

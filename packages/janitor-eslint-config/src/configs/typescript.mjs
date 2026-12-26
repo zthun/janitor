@@ -15,7 +15,7 @@ const recommended = recommendedTypeChecked.find((x) => x.name === name) || {};
 const { rules } = recommended;
 
 /**
- * Adds typescript linting to your project.
+ * Adds type-aware TypeScript linting to your project, including TSX files.
  */
 export const typescript = defineConfig([
   {
