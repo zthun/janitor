@@ -1,3 +1,6 @@
+import type { StringValue } from "ms";
+import ms from "ms";
+
 /**
  * The name of the project to run the pipeline for.
  */
@@ -18,6 +21,13 @@ export interface IZRunCirclePipeline {
   token: string;
 
   /**
+   * The target branch.
+   *
+   * Defaults to main.
+   */
+  branch?: string;
+
+  /**
    * The interval string that determines how long to wait for the circle-ci
    * pipeline to complete.  This will be something like 5m or 1h.
    *
@@ -25,11 +35,11 @@ export interface IZRunCirclePipeline {
    *
    * Set the {@link interval} property to control how often polling happens.
    */
-  wait?: number | string;
+  wait?: StringValue;
 
   /**
    * The interval, in milliseconds between each polling cycle to wait before querying circle-ci
-   * again.  
+   * again.
    *
    * The minimum interval is 10s.  Any number lower than that
    * will be the same as 10s.
@@ -41,7 +51,7 @@ export interface IZRunCirclePipeline {
    *
    * This has no effect if {@link wait} is falsy.
    */
-  interval?: number | string;
+  interval?: StringValue;
 }
 
 /**
@@ -73,7 +83,96 @@ export class ZRunCirclePipeline {
    *        if the circle-ci pipeline completes successfully, and 1 if it fails.
    *        The promise will reject if the token is falsy as well.
    */
-  public run(options: IZRunCirclePipeline): Promise<number> {
-    return Promise.reject(new Error("Not yet implemented"));
+  public async run(options: IZRunCirclePipeline): Promise<number> {
+    const {
+      org,
+      project,
+      token,
+      branch = "main",
+      wait = "0ms",
+      interval = "30s",
+    } = options;
+
+    if (!token) {
+      this._logger.error("Missing CircleCI token.");
+      return 1;
+    }
+
+    const headers = {
+      "Circle-Token": token,
+      "Content-Type": "application/json",
+    };
+
+    const response = await fetch(
+      `https://circleci.com/api/v2/project/gh/${org}/${project}/pipeline`,
+      {
+        method: "POST",
+        headers,
+        body: JSON.stringify({ branch }),
+      },
+    );
+
+    if (!response.ok) {
+      const msg = `Failed to trigger the CircleCI pipeline: ${response.status} ${response.statusText}`;
+      this._logger.error(msg);
+      return 1;
+    }
+
+    const pipeline = (await response.json()) as { id?: number };
+
+    if (!pipeline?.id) {
+      this._logger.error("CircleCI did not return a pipeline id.");
+      return 1;
+    }
+
+    this._logger.log(`Triggered CircleCI pipeline ${pipeline?.id}.`);
+
+    const intervalMs = ms(interval);
+    const waitMs = ms(wait) || 0;
+
+    if (!waitMs || waitMs <= 0) {
+      return 0;
+    }
+
+    const deadline = Date.now() + waitMs;
+
+    while (Date.now() < deadline) {
+      await new Promise((resolve) => setTimeout(resolve, intervalMs));
+
+      const workflowResponse = await fetch(
+        `https://circleci.com/api/v2/pipeline/${pipeline.id}/workflow`,
+        { headers },
+      );
+
+      if (!workflowResponse.ok) {
+        this._logger.error(
+          `Failed to query the CircleCI pipeline: ${workflowResponse.status} ${workflowResponse.statusText}`,
+        );
+        return 1;
+      }
+
+      const workflows = (await workflowResponse.json()) as {
+        items?: Array<{ status?: string }>;
+      };
+
+      const status = workflows?.items?.[0]?.status;
+      this._logger.log(`CircleCI workflow status: ${status}`);
+
+      if (status === "success") {
+        return 0;
+      }
+
+      if (
+        status === "failed" ||
+        status === "canceled" ||
+        status === "not_run"
+      ) {
+        this._logger.error(`Pipeline failed with status, ${status}`);
+        return 1;
+      }
+    }
+
+    this._logger.error(`CircleCI pipeline did not complete within ${wait}.`);
+    return 1;
   }
 }
