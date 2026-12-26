@@ -5,7 +5,10 @@
 # uses the janitor CLI to trigger a CircleCI pipeline, which performs the
 # npm publish using trusted publishing (OIDC) with the credentials context,
 # then waits for the release workflow to finish and fails if it did not
-# succeed.
+# succeed. The CLI is built from this workspace instead of installed from
+# npm, because janitor-cli is published by this very repository: an npm
+# install would grab the previously released version, and would fail
+# outright on the first release since the package is not on npm yet.
 
 # Shared step template: run docker builds against the host daemon.
 variables:
@@ -61,6 +64,17 @@ steps:
       CIRCLE_TOKEN:
         from_secret: CIRCLE_TOKEN
     commands:
-      - npm install --global @zthun/janitor-cli
+      # Build the CLI from this workspace and install the locally packed
+      # tarball, so the pipeline is triggered by the code being released
+      # rather than by whatever version happens to be on npm.  This is the only
+      # repository where this has to happen - All other repos that reuse the 
+      # janitor-cli can just npm install --global @zthun/janitor-cli and run the 
+      # utilities directly.
+      - npm install --global corepack
+      - corepack enable
+      - yarn install --immutable
+      - yarn workspace @zthun/janitor-cli run build
+      - yarn workspace @zthun/janitor-cli pack
+      - npm install --global ./packages/janitor-cli/package.tgz
       - janitor run-circle-pipeline zthun janitor --branch latest --wait 15m
         --interval 30s
