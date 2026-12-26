@@ -280,4 +280,84 @@ describe("ZSyncDockerToNpm", () => {
       expect(docker.push).toHaveBeenCalledWith("zthun/janitor-cli:12.3.0");
     });
   });
+
+  describe("Prereleases", () => {
+    /**
+     * A package with a stable 12.3.0 release, a prerelease 12.4.0-beta.1,
+     * and a beta dist-tag pointing at the prerelease.
+     */
+    const npmPackageWithPrerelease = new ZNpmPackageBuilder()
+      .distTag("latest", "12.3.0")
+      .distTag("beta", "12.4.0-beta.1")
+      .version("12.3.0")
+      .version("12.4.0-beta.1")
+      .build();
+
+    const prereleaseTags: IZContainerTag[] = [
+      new ZContainerTagBuilder().name("beta").image("sha256:aaa111").build(),
+      new ZContainerTagBuilder()
+        .name("12.4.0-beta.1")
+        .image("sha256:bbb222")
+        .build(),
+    ];
+
+    it("should not publish prerelease versions by default", async () => {
+      // Arrange.
+      npm.get.mockResolvedValue(npmPackageWithPrerelease);
+      const target = createTestTarget();
+
+      // Act.
+      await target.run(options);
+
+      // Assert.
+      expect(docker.push).toHaveBeenCalledWith("zthun/janitor-cli:12.3.0");
+      expect(docker.push).not.toHaveBeenCalledWith(
+        "zthun/janitor-cli:12.4.0-beta.1",
+      );
+    });
+
+    it("should publish prerelease versions when includePrereleases is set", async () => {
+      // Arrange.
+      npm.get.mockResolvedValue(npmPackageWithPrerelease);
+      const target = createTestTarget();
+
+      // Act.
+      await target.run({ ...options, includePrereleases: true });
+
+      // Assert.
+      expect(docker.push).toHaveBeenCalledWith("zthun/janitor-cli:12.3.0");
+      expect(docker.push).toHaveBeenCalledWith(
+        "zthun/janitor-cli:12.4.0-beta.1",
+      );
+    });
+
+    it("should not re-tag a dist-tag that points at a prerelease version", async () => {
+      // Arrange.
+      npm.get.mockResolvedValue(npmPackageWithPrerelease);
+      tags.list.mockResolvedValue(prereleaseTags);
+      const target = createTestTarget();
+
+      // Act.
+      await target.run(options);
+
+      // Assert.
+      expect(docker.tag).not.toHaveBeenCalled();
+    });
+
+    it("should re-tag a dist-tag that points at a prerelease version when includePrereleases is set", async () => {
+      // Arrange.
+      npm.get.mockResolvedValue(npmPackageWithPrerelease);
+      tags.list.mockResolvedValue(prereleaseTags);
+      const target = createTestTarget();
+
+      // Act.
+      await target.run({ ...options, includePrereleases: true });
+
+      // Assert.
+      expect(docker.tag).toHaveBeenCalledWith(
+        "zthun/janitor-cli:12.4.0-beta.1",
+        "zthun/janitor-cli:beta",
+      );
+    });
+  });
 });

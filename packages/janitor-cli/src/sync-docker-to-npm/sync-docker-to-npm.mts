@@ -3,6 +3,7 @@ import type { IZContainerTagsService } from "../container/container-tags-service
 import type { IZDockerOperations } from "../docker/docker-operations.mjs";
 import type { IZNpmPackage } from "../npm/npm-package.mjs";
 import type { IZNpmPackagesService } from "../npm/npm-packages-service.mjs";
+import { isPrerelease } from "../version/is-prerelease.mjs";
 
 /**
  * Options for syncing dockerhub to npm.
@@ -63,6 +64,14 @@ export interface IZSyncDockerToNpmOptions {
    * A flag to dry run and print to the console what oci containers will be published.
    */
   dryRun?: boolean;
+
+  /**
+   * A flag to force prerelease versions, like 1.0.0-beta.1, to be synced.
+   *
+   * By default, prerelease versions and the dist-tags that point at them are
+   * ignored so only stable releases are published to dockerhub.
+   */
+  includePrereleases?: boolean;
 }
 
 /**
@@ -131,12 +140,17 @@ export class ZSyncDockerToNpm {
     repo: string,
     npmPackage: IZNpmPackage,
     tags: IZContainerTag[],
+    includePrereleases: boolean,
   ) {
     const versions = Object.keys(npmPackage.versions);
     const tagNames = new Set(tags.map((tag) => tag.name));
     const builds: string[] = [];
 
     for (const version of versions) {
+      if (!includePrereleases && isPrerelease(version)) {
+        continue;
+      }
+
       if (!tagNames.has(version)) {
         builds.push(version);
         this._logger.log(`${repo}:${version} will be published to dockerhub`);
@@ -150,6 +164,7 @@ export class ZSyncDockerToNpm {
     repo: string,
     npmPackage: IZNpmPackage,
     tags: IZContainerTag[],
+    includePrereleases: boolean,
   ) {
     const labels = Object.entries(npmPackage["dist-tags"]);
 
@@ -158,6 +173,10 @@ export class ZSyncDockerToNpm {
     const updates: { tag: string; version: string }[] = [];
 
     for (const [tag, version] of labels) {
+      if (!includePrereleases && isPrerelease(version)) {
+        continue;
+      }
+
       const dockerTag = tags.find((item) => item.name === tag);
       const versionTag = tags.find((item) => item.name === version);
 
@@ -179,7 +198,9 @@ export class ZSyncDockerToNpm {
    *
    * The command performs the following steps:
    *
-   * 1. Get the version history for the package from npm.
+   * 1. Get the version history for the package from npm.  Prerelease versions
+   *    and the dist-tags that point at them are ignored unless the
+   *    includePrereleases option is set.
    * 2. Get the tags for the container from dockerhub.
    * 3. For every npm version missing from dockerhub, build a container tagged
    *    with that version.  Builds do not happen on a dry run.
@@ -204,13 +225,24 @@ export class ZSyncDockerToNpm {
     file = "Dockerfile",
     target,
     dryRun = false,
+    includePrereleases = false,
   }: IZSyncDockerToNpmOptions): Promise<number> {
     try {
       const repo = this._resolveContainer(pkg, container);
       const npmPackage = await this._npmPackagesService.get(pkg);
       const tags = await this._containerTagsService.list(repo);
-      const builds = this._resolveBuildsToCreate(repo, npmPackage, tags);
-      const updates = this._resolveUpdatesToMake(repo, npmPackage, tags);
+      const builds = this._resolveBuildsToCreate(
+        repo,
+        npmPackage,
+        tags,
+        includePrereleases,
+      );
+      const updates = this._resolveUpdatesToMake(
+        repo,
+        npmPackage,
+        tags,
+        includePrereleases,
+      );
 
       if (dryRun || (builds.length === 0 && updates.length === 0)) {
         return 0;

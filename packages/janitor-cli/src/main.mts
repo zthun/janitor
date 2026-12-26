@@ -69,6 +69,10 @@ application
     "--dry-run",
     "Flag that stops any publishing and just prints what oci containers will be published",
   )
+  .option(
+    "--include-prereleases",
+    "Flag that forces prerelease versions, like 1.0.0-beta.1, to be published",
+  )
   .action(async (pkg, options) => {
     const operations = new ZDockerOperationsCli();
     const tags = new ZContainerTagsServiceDockerHub();
