@@ -1,6 +1,12 @@
 import type { StringValue } from "ms";
 import ms from "ms";
 
+// Ten Seconds
+const TenSeconds = 10000;
+
+// Five Minutes
+const FiveMinutes = 300000;
+
 /**
  * The name of the project to run the pipeline for.
  */
@@ -54,6 +60,13 @@ export interface IZRunCirclePipeline {
   interval?: StringValue;
 }
 
+export interface IZCirclePipeline {
+  created_at: string;
+  id: string;
+  number: number;
+  state: "pending";
+}
+
 /**
  * A command to start a circle ci pipeline.
  */
@@ -81,7 +94,7 @@ export class ZRunCirclePipeline {
    *        if a pipeline was created, or 1 if the api call returned a non 200
    *        code.  If wait is any value greater than 0, then 0 will be returned
    *        if the circle-ci pipeline completes successfully, and 1 if it fails.
-   *        The promise will reject if the token is falsy as well.
+   *        It also returns 1 if the token is falsy.
    */
   public async run(options: IZRunCirclePipeline): Promise<number> {
     const {
@@ -118,7 +131,8 @@ export class ZRunCirclePipeline {
       return 1;
     }
 
-    const pipeline = (await response.json()) as { id?: number };
+    const json = await response.json();
+    const pipeline = json as IZCirclePipeline;
 
     if (!pipeline?.id) {
       this._logger.error("CircleCI did not return a pipeline id.");
@@ -127,7 +141,11 @@ export class ZRunCirclePipeline {
 
     this._logger.log(`Triggered CircleCI pipeline ${pipeline?.id}.`);
 
-    const intervalMs = ms(interval);
+    const intervalMs = Math.max(
+      TenSeconds,
+      Math.min(FiveMinutes, ms(interval) || 30000),
+    );
+
     const waitMs = ms(wait) || 0;
 
     if (!waitMs || waitMs <= 0) {
