@@ -1,9 +1,9 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { mock, type MockProxy } from "vitest-mock-extended";
 
-import type { IZDockerOperations } from "../ docker/docker-operations.mjs";
 import type { IZContainerTag } from "../container/container-tag.mjs";
 import type { IZContainerTagsService } from "../container/container-tags-service.mjs";
+import type { IZDockerOperations } from "../docker/docker-operations.mjs";
 import type { IZNpmPackage } from "../npm/npm-package.mjs";
 import type { IZNpmPackagesService } from "../npm/npm-packages-service.mjs";
 import type { IZSyncDockerToNpmOptions } from "./sync-docker-to-npm.mjs";
