@@ -1,12 +1,13 @@
 import type { StringValue } from "ms";
 import ms from "ms";
 
+import type { IZCirclePage } from "./circle-ci-page.mjs";
+import type { IZCirclePipeline } from "./circle-ci-pipeline.mjs";
+import type { IZCircleWorkflow } from "./circle-ci-workflow.mjs";
 import {
-  type IZCircleItems,
-  type IZCirclePipeline,
-  type IZCircleWorkflow,
-  ZCircleWorkflowStatus,
-} from "./circle-ci.mjs";
+  isWorkflowFailed,
+  isWorkflowSucceeded,
+} from "./circle-ci-workflow.mjs";
 
 // Ten Seconds
 const TenSeconds = 10000;
@@ -167,7 +168,7 @@ export class ZRunCirclePipeline {
       }
 
       const workflowsJson = await workflowResponse.json();
-      const workflows = workflowsJson as IZCircleItems<IZCircleWorkflow>;
+      const workflows = workflowsJson as IZCirclePage<IZCircleWorkflow>;
       const { items } = workflows;
 
       for (const workflow of items) {
@@ -175,25 +176,14 @@ export class ZRunCirclePipeline {
         this._logger.log(msg);
       }
 
-      const failed = items.some(
-        (workflow) =>
-          workflow?.status === ZCircleWorkflowStatus.Failed ||
-          workflow?.status === ZCircleWorkflowStatus.Canceled,
-      );
-
-      if (failed) {
+      if (items.some(isWorkflowFailed)) {
         this._logger.error("Pipeline failed.");
         return 1;
       }
 
-      // An empty list of workflows is considered finished.
-      const allComplete = items.every(
-        (workflow) =>
-          workflow?.status === ZCircleWorkflowStatus.Success ||
-          workflow?.status === ZCircleWorkflowStatus.NotRun,
-      );
-
-      if (allComplete) {
+      if (items.every(isWorkflowSucceeded)) {
+        // Note that the empty list is considered success - nothing to build means we're done.
+        this._logger.log("Pipeline succeeded.");
         return 0;
       }
 
