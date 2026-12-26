@@ -131,19 +131,14 @@ export class ZRunCirclePipeline {
         return 1;
       }
 
-      // Note that an empty list is not a success - pipeline creation is
-      // asynchronous, so the workflows may not have been created yet.  Keep
-      // polling until the workflows exist and have all succeeded, or the
-      // pipeline is independently confirmed to have errored.
       if (items.length > 0 && items.every(isWorkflowSucceeded)) {
         this._logger.log("Pipeline succeeded.");
         return 0;
       }
 
       if (items.length === 0) {
-        this._logger.log(
-          "No CircleCI workflows have been created for the pipeline yet.",
-        );
+        const pending = `No CircleCI workflows have been created for the pipeline yet.`;
+        this._logger.log(pending);
 
         const pipelineResponse = await fetch(
           `https://circleci.com/api/v2/pipeline/${pipeline.id}`,
