@@ -41,9 +41,10 @@ export interface IZDockerOperations {
    *        The dockerhub password.
    *
    * @returns
-   *        `true` if the login succeeded, otherwise `false`.
+   *        A promise that resolves when the login succeeds.  The promise
+   *        rejects when the login fails.
    */
-  login(user: string, pass: string): Promise<boolean>;
+  login(user: string, pass: string): Promise<void>;
 
   /**
    * Builds an oci container for a version of an npm package.
@@ -51,10 +52,15 @@ export interface IZDockerOperations {
    * @param container -
    *        The name of the container to build, such as zthun/janitor-cli.
    *
+   * @param options -
+   *        Optional arguments for the build, such as the target dockerfile
+   *        and stage.
+   *
    * @returns
-   *        `true` if the build succeeded, otherwise `false`.
+   *        A promise that resolves when the build succeeds.  The promise
+   *        rejects when the build fails.
    */
-  build(container: string, options?: IZDockerBuildOptions): Promise<boolean>;
+  build(container: string, options?: IZDockerBuildOptions): Promise<void>;
 
   /**
    * Tags an existing oci container image with a new tag.
@@ -66,9 +72,10 @@ export interface IZDockerOperations {
    *        The new tag to apply, such as zthun/janitor-cli:latest.
    *
    * @returns
-   *        `true` if the tag succeeded, otherwise `false`.
+   *        A promise that resolves when the tag succeeds.  The promise
+   *        rejects when the tag fails.
    */
-  tag(image: string, tag: string): Promise<boolean>;
+  tag(image: string, tag: string): Promise<void>;
 
   /**
    * Pushes an oci container image to docker hub.
@@ -77,7 +84,8 @@ export interface IZDockerOperations {
    *        The image to push, such as zthun/janitor-cli:12.3.0.
    *
    * @returns
-   *        `true` if the push succeeded, otherwise `false`.
+   *        A promise that resolves when the push succeeds.  The promise
+   *        rejects when the push fails.
    */
-  push(image: string): Promise<boolean>;
+  push(image: string): Promise<void>;
 }
