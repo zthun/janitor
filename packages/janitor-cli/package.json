@@ -11,7 +11,7 @@
   },
   "scripts": {
     "build": "vite build",
-    "debug": "tsx src/main.mts"
+    "debug:run-circle-pipeline": "tsx src/main.mts run-circle-pipeline zthun janitor --branch latest --wait 5m"
   },
   "license": "MIT",
   "repository": {
