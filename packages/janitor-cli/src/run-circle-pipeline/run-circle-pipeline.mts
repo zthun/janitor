@@ -161,21 +161,18 @@ export class ZRunCirclePipeline {
       );
 
       if (!workflowResponse.ok) {
-        this._logger.error(
-          `Failed to query the CircleCI pipeline: ${workflowResponse.status} ${workflowResponse.statusText}`,
-        );
+        const msg = `Failed to query the CircleCI pipeline: ${workflowResponse.status} ${workflowResponse.statusText}`;
+        this._logger.error(msg);
         return 1;
       }
 
       const workflowsJson = await workflowResponse.json();
       const workflows = workflowsJson as IZCircleItems<IZCircleWorkflow>;
-
-      const items = workflows?.items ?? [];
+      const { items } = workflows;
 
       for (const workflow of items) {
-        this._logger.log(
-          `CircleCI workflow ${workflow?.name} status: ${workflow?.status}`,
-        );
+        const msg = `CircleCI workflow ${workflow?.name} status: ${workflow?.status}`;
+        this._logger.log(msg);
       }
 
       const failed = items.some(
@@ -189,13 +186,12 @@ export class ZRunCirclePipeline {
         return 1;
       }
 
-      const allComplete =
-        items.length > 0 &&
-        items.every(
-          (workflow) =>
-            workflow?.status === ZCircleWorkflowStatus.Success ||
-            workflow?.status === ZCircleWorkflowStatus.NotRun,
-        );
+      // An empty list of workflows is considered finished.
+      const allComplete = items.every(
+        (workflow) =>
+          workflow?.status === ZCircleWorkflowStatus.Success ||
+          workflow?.status === ZCircleWorkflowStatus.NotRun,
+      );
 
       if (allComplete) {
         return 0;
