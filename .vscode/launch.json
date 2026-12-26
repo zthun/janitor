@@ -12,7 +12,11 @@
         "zthun",
         "janitor",
         "--branch",
-        "feature/event-driven-pipeline"
+        "latest",
+        "--wait",
+        "15m",
+        "--interval",
+        "30s"
       ],
       "cwd": "${workspaceFolder}",
       "console": "integratedTerminal"
