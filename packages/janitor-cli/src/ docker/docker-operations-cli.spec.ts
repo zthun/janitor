@@ -4,7 +4,7 @@ import { spawn } from "node:child_process";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { IZDockerBuildOptions } from "./docker-operations.mjs";
-import { ZDockerOperationsCli } from "./docker-operations.mjs";
+import { ZDockerOperationsCli } from "./docker-operations-cli.mjs";
 
 vi.mock("node:child_process", () => ({
   spawn: vi.fn(),
