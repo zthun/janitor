@@ -2,6 +2,7 @@
 import { Command } from "commander";
 
 import { ZRunCirclePipeline } from "./run-circle-pipeline/run-circle-pipeline.mjs";
+import { ZSyncDockerHubToNpm } from "./sync-dockerhub-to-npm/sync-dockerhub-to-npm.mjs";
 
 const logger = console;
 const application = new Command();
@@ -34,6 +35,47 @@ application
       project,
       ...options,
       token,
+    });
+  });
+
+application
+  .command("sync-dockerhub-to-npm")
+  .description("Syncs an npm package to construct tagged oci containers")
+  .argument(
+    "<pkg>",
+    "The package on npm that represents an application to build as an oci container",
+  )
+  .option(
+    "--container <container>",
+    "The format of the container.  Defaults to pkg with the @ scope removed.",
+  )
+  .option("--file <file>", "The target dockerfile.  Defaults to Dockerfile.")
+  .option(
+    "--user <user>",
+    "Your dockerhub username.  Defaults to DOCKERHUB_USERNAME environment variable",
+  )
+  .option(
+    "--pass <pass>",
+    "Your dockerhub password.  Defaults to DOCKERHUB_PASSWORD environment variable",
+  )
+  .option(
+    "--target <target>",
+    "The dockerfile stage to execute if using multi stage builds",
+  )
+  .option(
+    "--dry-run",
+    "Flag that stops any publishing and just prints what oci containers will be published",
+  )
+  .action(async (pkg, options) => {
+    const target = new ZSyncDockerHubToNpm(logger);
+    const user = options.user ?? process.env.DOCKERHUB_USERNAME ?? "";
+    const pass = options.pass ?? process.env.DOCKERHUB_PASSWORD ?? "";
+
+    process.exitCode = await target.run({
+      pkg,
+      ...options,
+      user,
+      pass,
     });
   });
 
