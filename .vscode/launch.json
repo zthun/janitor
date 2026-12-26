@@ -20,6 +20,22 @@
       ],
       "cwd": "${workspaceFolder}",
       "console": "integratedTerminal"
+    },
+    {
+      "type": "node",
+      "request": "launch",
+      "name": "Sync dockerhub to npm",
+      "runtimeExecutable": "${workspaceFolder}/node_modules/.bin/tsx",
+      "program": "${workspaceFolder}/packages/janitor-cli/src/main.mts",
+      "args": [
+        "sync-dockerhub-to-npm",
+        "@zthun/janitor-cli",
+        "--target",
+        "janitor-cli",
+        "--dry-run"
+      ],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal"
     }
   ]
 }
