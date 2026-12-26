@@ -12,3 +12,7 @@ export interface IZCirclePipeline {
   id: string;
   state: ZCirclePipelineState;
 }
+
+export function isPipelineErrored(pipeline: IZCirclePipeline) {
+  return pipeline?.state === ZCirclePipelineState.Errored;
+}

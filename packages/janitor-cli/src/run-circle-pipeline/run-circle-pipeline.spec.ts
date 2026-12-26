@@ -1,6 +1,7 @@
 import type { StringValue } from "ms";
 import { http, HttpResponse } from "msw";
 import { setupServer } from "msw/node";
+import { Agent, setGlobalDispatcher } from "undici";
 import {
   afterAll,
   afterEach,
@@ -64,10 +65,41 @@ describe("ZRunCirclePipeline", () => {
     http.get("https://circleci.com/api/v2/pipeline/49/workflow", () =>
       HttpResponse.json({ items: [] }),
     ),
+    http.get("https://circleci.com/api/v2/pipeline/49", () =>
+      HttpResponse.json({ id: "49", state: "pending" }),
+    ),
+    http.get("https://circleci.com/api/v2/pipeline/50/workflow", () =>
+      HttpResponse.json({ items: [] }),
+    ),
+    http.get("https://circleci.com/api/v2/pipeline/50", () =>
+      HttpResponse.json({ id: "50", state: "errored" }),
+    ),
+    http.get("https://circleci.com/api/v2/pipeline/52/workflow", () =>
+      HttpResponse.json({ items: [] }),
+    ),
+    http.get(
+      "https://circleci.com/api/v2/pipeline/52",
+      () => new HttpResponse(null, { status: 500 }),
+    ),
+    http.get("https://circleci.com/api/v2/pipeline/53/workflow", () =>
+      HttpResponse.json(null),
+    ),
+    http.get("https://circleci.com/api/v2/pipeline/53", () =>
+      HttpResponse.json({ id: "53", state: "pending" }),
+    ),
   );
 
   beforeAll(() => {
     server.listen();
+  });
+
+  // Note that each test installs a fresh undici dispatcher so that the
+  // tests never share a connection pool.  Advancing fake timers while the
+  // mocked sockets are alive corrupts the pooled connections that msw
+  // established, and a later test that reuses one of those connections
+  // hangs forever.
+  beforeEach(() => {
+    setGlobalDispatcher(new Agent());
   });
 
   afterEach(() => {
@@ -289,12 +321,35 @@ describe("ZRunCirclePipeline", () => {
       expect(actual).toEqual(1);
     });
 
-    it("should return 0 if the pipeline does not have any workflow", async () => {
+    it("should return 1 if the pipeline does not have any workflow within the wait time", async () => {
       // Arrange.
       server.use(
         http.post(
           "https://circleci.com/api/v2/project/gh/zthun/janitor/pipeline",
           () => HttpResponse.json({ id: 49 }),
+        ),
+      );
+      const target = createTestTarget();
+
+      // Act.
+      const promise = target.run({
+        ...options,
+        wait: "15m",
+        interval: "10s",
+      });
+      await vi.advanceTimersByTimeAsync(15 * 60 * 1000 + 1000);
+      const actual = await promise;
+
+      // Assert.
+      expect(actual).toEqual(1);
+    });
+
+    it("should return 1 if the pipeline errors while the workflows are being created", async () => {
+      // Arrange.
+      server.use(
+        http.post(
+          "https://circleci.com/api/v2/project/gh/zthun/janitor/pipeline",
+          () => HttpResponse.json({ id: 50 }),
         ),
       );
       const target = createTestTarget();
@@ -307,7 +362,84 @@ describe("ZRunCirclePipeline", () => {
       });
 
       // Assert.
+      expect(actual).toEqual(1);
+    });
+
+    it("should keep polling while the workflows are being created and return 0 once they all succeed", async () => {
+      // Arrange.
+      let workflowCalls = 0;
+      server.use(
+        http.post(
+          "https://circleci.com/api/v2/project/gh/zthun/janitor/pipeline",
+          () => HttpResponse.json({ id: 51 }),
+        ),
+        http.get("https://circleci.com/api/v2/pipeline/51/workflow", () => {
+          workflowCalls += 1;
+          return workflowCalls <= 1
+            ? HttpResponse.json({ items: [] })
+            : HttpResponse.json({ items: [{ status: "success" }] });
+        }),
+        http.get("https://circleci.com/api/v2/pipeline/51", () =>
+          HttpResponse.json({ id: "51", state: "pending" }),
+        ),
+      );
+      const target = createTestTarget();
+
+      // Act.
+      const promise = target.run({
+        ...options,
+        wait: "15m",
+        interval: "10s",
+      });
+      await vi.advanceTimersByTimeAsync(10 * 1000 + 1000);
+      const actual = await promise;
+
+      // Assert.
       expect(actual).toEqual(0);
+    });
+
+    it("should return 1 if the pipeline state response does not return a 200 status code", async () => {
+      // Arrange.
+      server.use(
+        http.post(
+          "https://circleci.com/api/v2/project/gh/zthun/janitor/pipeline",
+          () => HttpResponse.json({ id: 52 }),
+        ),
+      );
+      const target = createTestTarget();
+
+      // Act.
+      const actual = await target.run({
+        ...options,
+        wait: "15m",
+        interval: "10s",
+      });
+
+      // Assert.
+      expect(actual).toEqual(1);
+    });
+
+    it("should keep polling if the workflows response does not include any items", async () => {
+      // Arrange.
+      server.use(
+        http.post(
+          "https://circleci.com/api/v2/project/gh/zthun/janitor/pipeline",
+          () => HttpResponse.json({ id: 53 }),
+        ),
+      );
+      const target = createTestTarget();
+
+      // Act.
+      const promise = target.run({
+        ...options,
+        wait: "15m",
+        interval: "10s",
+      });
+      await vi.advanceTimersByTimeAsync(15 * 60 * 1000 + 1000);
+      const actual = await promise;
+
+      // Assert.
+      expect(actual).toEqual(1);
     });
   });
 });

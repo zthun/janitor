@@ -3,6 +3,7 @@ import ms from "ms";
 
 import type { IZCirclePage } from "./circle-ci-page.mjs";
 import type { IZCirclePipeline } from "./circle-ci-pipeline.mjs";
+import { isPipelineErrored } from "./circle-ci-pipeline.mjs";
 import type { IZCircleWorkflow } from "./circle-ci-workflow.mjs";
 import {
   isWorkflowFailed,
@@ -118,7 +119,7 @@ export class ZRunCirclePipeline {
 
       const workflowsJson = await workflowResponse.json();
       const workflows = workflowsJson as IZCirclePage<IZCircleWorkflow>;
-      const { items } = workflows;
+      const items = workflows?.items ?? [];
 
       for (const workflow of items) {
         const msg = `CircleCI workflow ${workflow?.name} status: ${workflow?.status}`;
@@ -130,10 +131,38 @@ export class ZRunCirclePipeline {
         return 1;
       }
 
-      if (items.every(isWorkflowSucceeded)) {
-        // Note that the empty list is considered success - nothing to build means we're done.
+      // Note that an empty list is not a success - pipeline creation is
+      // asynchronous, so the workflows may not have been created yet.  Keep
+      // polling until the workflows exist and have all succeeded, or the
+      // pipeline is independently confirmed to have errored.
+      if (items.length > 0 && items.every(isWorkflowSucceeded)) {
         this._logger.log("Pipeline succeeded.");
         return 0;
+      }
+
+      if (items.length === 0) {
+        this._logger.log(
+          "No CircleCI workflows have been created for the pipeline yet.",
+        );
+
+        const pipelineResponse = await fetch(
+          `https://circleci.com/api/v2/pipeline/${pipeline.id}`,
+          { headers: this._headers(token) },
+        );
+
+        if (!pipelineResponse.ok) {
+          const msg = `Failed to query the CircleCI pipeline: ${pipelineResponse.status} ${pipelineResponse.statusText}`;
+          this._logger.error(msg);
+          return 1;
+        }
+
+        const pipelineJson = await pipelineResponse.json();
+        const pipelineState = pipelineJson as IZCirclePipeline;
+
+        if (isPipelineErrored(pipelineState)) {
+          this._logger.error("CircleCI pipeline errored.");
+          return 1;
+        }
       }
 
       await new Promise((resolve) => setTimeout(resolve, intervalMs));
