@@ -2,11 +2,11 @@ import type { IZContainerTag } from "./container-tag.mjs";
 import type { IZContainerTagService } from "./container-tag-service.mjs";
 
 /**
- * Fetches tags from docker hum
+ * Fetches tags from docker hub.
  */
 export class ZContainerTagServiceDockerHub implements IZContainerTagService {
   public url(container: string) {
-    return `$https://hub.docker.com/v2/repositories/${container}/tags?page_size=100`;
+    return `https://hub.docker.com/v2/repositories/${container}/tags?page_size=100`;
   }
 
   public async list(container: string): Promise<IZContainerTag[]> {
