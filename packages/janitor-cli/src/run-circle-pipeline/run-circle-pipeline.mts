@@ -43,23 +43,24 @@ export interface IZRunCirclePipelineOptions {
   branch?: string;
 
   /**
-   * The interval string that determines how long to wait for the circle-ci
-   * pipeline to complete.  This will be something like 5m or 1h.
+   * The duration string that determines how long to wait for the CircleCI
+   * pipeline to complete, such as `5m` or `1h`.
    *
-   * If this is falsy, then the circle pipeline is fire and forget.
+   * If this is falsy, then the CircleCI pipeline is fire and forget and the
+   * command exits after triggering the pipeline.
    *
    * Set the {@link interval} property to control how often polling happens.
    */
   wait?: StringValue;
 
   /**
-   * The interval, in milliseconds between each polling cycle to wait before querying circle-ci
-   * again.
+   * The duration string between each polling cycle before querying the
+   * CircleCI pipeline again, such as `30s`.
    *
-   * The minimum interval is 10s.  Any number lower than that
+   * The minimum interval is 10s.  Any value lower than that
    * will be the same as 10s.
    *
-   * The maximum is 5m.  Any number greater than that will be the same as
+   * The maximum is 5m.  Any value greater than that will be the same as
    * 5m.
    *
    * The default interval is 30s.
@@ -70,7 +71,7 @@ export interface IZRunCirclePipelineOptions {
 }
 
 /**
- * A command to start a circle ci pipeline.
+ * A command to start a CircleCI pipeline.
  */
 export class ZRunCirclePipeline {
   /**
@@ -205,21 +206,23 @@ export class ZRunCirclePipeline {
   }
 
   /**
-   * Invokes the circle-ci api to invoke a pipeline.
+   * Triggers a CircleCI pipeline through the CircleCI API and optionally waits
+   * for it to finish.
    *
-   * This is equivalent to making an http call to
-   * https://circleci.com/api/v2/project/gh/{org}/{project}/pipeline"
+   * This is equivalent to making an HTTP POST to
+   * https://circleci.com/api/v2/project/gh/{org}/{project}/pipeline
    *
    * @param options -
-   *        Options for the run.
+   *        The options for the run. See {@link IZRunCirclePipelineOptions}.
    *
    * @returns
-   *        The return value depends on whether wait was set to a non
-   *        falsy value.  If wait is falsy, then the return value will be 0
-   *        if a pipeline was created, or 1 if the api call returned a non 200
-   *        code.  If wait is any value greater than 0, then 0 will be returned
-   *        if the circle-ci pipeline completes successfully, and 1 if it fails.
-   *        It also returns 1 if the token is falsy.
+   *        A promise that resolves to the exit code for the run. The result
+   *        depends on {@link IZRunCirclePipelineOptions.wait}. When `wait` is
+   *        falsy, the promise resolves to 0 if a pipeline was created, or 1 if
+   *        the API call returned a non-200 code. When `wait` is greater than
+   *        zero, the promise resolves to 0 if the CircleCI pipeline completes
+   *        successfully, or 1 if it fails or does not complete within the wait
+   *        duration. The promise also resolves to 1 if the token is falsy.
    */
   public async run(options: IZRunCirclePipelineOptions): Promise<number> {
     const { org, project, token, branch = "main" } = options;
