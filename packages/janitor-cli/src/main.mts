@@ -24,17 +24,17 @@ application
     "--token <token>",
     "The CircleCI token, defaults to the CIRCLE_TOKEN environment variable",
   )
+  .option("--branch <branch>", "The target branch.  Defaults to main")
   .action(async (org, project, options) => {
     const target = new ZRunCirclePipeline(logger);
-    const exitCode = await target.run({
+    const token = options.token ?? process.env.CIRCLE_TOKEN ?? "";
+
+    process.exitCode = await target.run({
       org,
       project,
-      token: options.token ?? process.env.CIRCLE_TOKEN ?? "",
-      wait: options.wait,
-      interval: options.interval,
+      ...options,
+      token,
     });
-
-    process.exitCode = exitCode;
   });
 
 await application.parseAsync();
