@@ -441,5 +441,113 @@ describe("ZRunCirclePipeline", () => {
       // Assert.
       expect(actual).toEqual(1);
     });
+
+    it("should return 1 if a subsequent page contains a failed workflow", async () => {
+      // Arrange.
+      server.use(
+        http.post(
+          "https://circleci.com/api/v2/project/gh/zthun/janitor/pipeline",
+          () => HttpResponse.json({ id: 54 }),
+        ),
+        http.get(
+          "https://circleci.com/api/v2/pipeline/54/workflow",
+          ({ request }) => {
+            const pageToken = new URL(request.url).searchParams.get(
+              "page-token",
+            );
+            return pageToken
+              ? HttpResponse.json({ items: [{ status: "failed" }] })
+              : HttpResponse.json({
+                  items: [{ status: "success" }],
+                  next_page_token: "page-2",
+                });
+          },
+        ),
+      );
+      const target = createTestTarget();
+
+      // Act.
+      const actual = await target.run({
+        ...options,
+        wait: "15m",
+        interval: "10s",
+      });
+
+      // Assert.
+      expect(actual).toEqual(1);
+    });
+
+    it("should return 0 if all pages of workflows have succeeded", async () => {
+      // Arrange.
+      let workflowCalls = 0;
+      server.use(
+        http.post(
+          "https://circleci.com/api/v2/project/gh/zthun/janitor/pipeline",
+          () => HttpResponse.json({ id: 55 }),
+        ),
+        http.get(
+          "https://circleci.com/api/v2/pipeline/55/workflow",
+          ({ request }) => {
+            workflowCalls += 1;
+            const pageToken = new URL(request.url).searchParams.get(
+              "page-token",
+            );
+            return pageToken
+              ? HttpResponse.json({ items: [{ status: "success" }] })
+              : HttpResponse.json({
+                  items: [{ status: "success" }],
+                  next_page_token: "page-2",
+                });
+          },
+        ),
+      );
+      const target = createTestTarget();
+
+      // Act.
+      const actual = await target.run({
+        ...options,
+        wait: "15m",
+        interval: "10s",
+      });
+
+      // Assert.
+      expect(actual).toEqual(0);
+      expect(workflowCalls).toEqual(2);
+    });
+
+    it("should return 1 if a subsequent page does not return a 200 status code", async () => {
+      // Arrange.
+      server.use(
+        http.post(
+          "https://circleci.com/api/v2/project/gh/zthun/janitor/pipeline",
+          () => HttpResponse.json({ id: 56 }),
+        ),
+        http.get(
+          "https://circleci.com/api/v2/pipeline/56/workflow",
+          ({ request }) => {
+            const pageToken = new URL(request.url).searchParams.get(
+              "page-token",
+            );
+            return pageToken
+              ? new HttpResponse(null, { status: 500 })
+              : HttpResponse.json({
+                  items: [{ status: "running" }],
+                  next_page_token: "page-2",
+                });
+          },
+        ),
+      );
+      const target = createTestTarget();
+
+      // Act.
+      const actual = await target.run({
+        ...options,
+        wait: "15m",
+        interval: "10s",
+      });
+
+      // Assert.
+      expect(actual).toEqual(1);
+    });
   });
 });

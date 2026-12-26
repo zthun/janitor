@@ -3,4 +3,5 @@
  */
 export interface IZCirclePage<T> {
   items?: T[];
+  next_page_token?: string | null;
 }

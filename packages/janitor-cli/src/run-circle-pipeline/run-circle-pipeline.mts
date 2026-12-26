@@ -88,6 +88,52 @@ export class ZRunCirclePipeline {
     };
   }
 
+  /**
+   * Fetches all pages of the pipeline's workflows, following the
+   * next_page_token continuation token until there are no more pages.
+   *
+   * @param pipeline -
+   *        The pipeline to fetch the workflows for.
+   *
+   * @param token -
+   *        The circle token.
+   *
+   * @returns
+   *        The aggregated workflows across all pages, or null if any page
+   *        request failed.
+   */
+  private async _fetchAllWorkflows(
+    pipeline: IZCirclePipeline,
+    token: string,
+  ): Promise<IZCircleWorkflow[] | null> {
+    let pageToken: string | undefined = undefined;
+    const items: IZCircleWorkflow[] = [];
+
+    do {
+      const query = pageToken
+        ? `?page-token=${encodeURIComponent(pageToken)}`
+        : "";
+
+      const workflowResponse = await fetch(
+        `https://circleci.com/api/v2/pipeline/${pipeline.id}/workflow${query}`,
+        { headers: this._headers(token) },
+      );
+
+      if (!workflowResponse.ok) {
+        const msg = `Failed to query the CircleCI pipeline: ${workflowResponse.status} ${workflowResponse.statusText}`;
+        this._logger.error(msg);
+        return null;
+      }
+
+      const workflowsJson = await workflowResponse.json();
+      const workflows = workflowsJson as IZCirclePage<IZCircleWorkflow>;
+      items.push(...(workflows?.items ?? []));
+      pageToken = workflows?.next_page_token ?? undefined;
+    } while (pageToken);
+
+    return items;
+  }
+
   private async _waitForPipelineToFinish(
     pipeline: IZCirclePipeline,
     { token, wait = "0ms", interval = "30s" }: IZRunCirclePipelineOptions,
@@ -106,20 +152,11 @@ export class ZRunCirclePipeline {
     const deadline = Date.now() + waitMs;
 
     while (Date.now() < deadline) {
-      const workflowResponse = await fetch(
-        `https://circleci.com/api/v2/pipeline/${pipeline.id}/workflow`,
-        { headers: this._headers(token) },
-      );
+      const items = await this._fetchAllWorkflows(pipeline, token);
 
-      if (!workflowResponse.ok) {
-        const msg = `Failed to query the CircleCI pipeline: ${workflowResponse.status} ${workflowResponse.statusText}`;
-        this._logger.error(msg);
+      if (items === null) {
         return 1;
       }
-
-      const workflowsJson = await workflowResponse.json();
-      const workflows = workflowsJson as IZCirclePage<IZCircleWorkflow>;
-      const items = workflows?.items ?? [];
 
       for (const workflow of items) {
         const msg = `CircleCI workflow ${workflow?.name} status: ${workflow?.status}`;
