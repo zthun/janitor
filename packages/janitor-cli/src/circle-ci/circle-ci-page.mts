@@ -1,3 +1,5 @@
+import { cloneDeep, isUndefined, omitBy } from "lodash-es";
+
 /**
  * One page of results from the CircleCI API.
  *
@@ -17,4 +19,26 @@ export interface IZCirclePage<T> {
    * pages.
    */
   next_page_token?: string | null;
+}
+
+/**
+ * Builds models of pages of CircleCI results.
+ */
+export class ZCirclePageBuilder<T> {
+  private _page: IZCirclePage<T> = { items: [] };
+
+  public items(items: T[]): this {
+    this._page.items = items;
+    return this;
+  }
+
+  public nextPageToken(token: string | null): this {
+    this._page.next_page_token = token;
+    return this;
+  }
+
+  public build(): IZCirclePage<T> {
+    const clone = cloneDeep(this._page);
+    return omitBy(clone, isUndefined) as IZCirclePage<T>;
+  }
 }

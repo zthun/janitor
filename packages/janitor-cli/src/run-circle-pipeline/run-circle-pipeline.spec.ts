@@ -2,14 +2,14 @@ import type { StringValue } from "ms";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mock, type MockProxy } from "vitest-mock-extended";
 
-import type { IZCirclePipeline } from "../circle-ci/circle-ci-pipeline.mjs";
-import { ZCirclePipelineState } from "../circle-ci/circle-ci-pipeline.mjs";
-import type { IZCircleCiPipelineService } from "../circle-ci/circle-ci-pipeline-service.mjs";
-import type {
-  IZCircleWorkflow,
-  ZCircleWorkflowStatus,
-} from "../circle-ci/circle-ci-workflow.mjs";
 import {
+  ZCirclePipelineBuilder,
+  ZCirclePipelineState,
+} from "../circle-ci/circle-ci-pipeline.mjs";
+import type { IZCircleCiPipelineService } from "../circle-ci/circle-ci-pipeline-service.mjs";
+import type { ZCircleWorkflowStatus } from "../circle-ci/circle-ci-workflow.mjs";
+import {
+  ZCircleWorkflowBuilder,
   ZCircleWorkflowFailed,
   ZCircleWorkflowRunning,
   ZCircleWorkflowSuccess,
@@ -25,17 +25,18 @@ describe("ZRunCirclePipeline", () => {
     token: "MOCK-CIRCLE-TOKEN",
   };
 
-  const pipeline: IZCirclePipeline = {
-    id: "42",
-    state: ZCirclePipelineState.Pending,
-  };
+  const pipeline = new ZCirclePipelineBuilder()
+    .id("42")
+    .state(ZCirclePipelineState.Pending)
+    .build();
 
-  const workflow = (status: ZCircleWorkflowStatus): IZCircleWorkflow => ({
-    id: "workflow-42",
-    name: "build",
-    pipeline_id: "42",
-    status,
-  });
+  const workflow = (status: ZCircleWorkflowStatus) =>
+    new ZCircleWorkflowBuilder()
+      .id("workflow-42")
+      .name("build")
+      .pipelineId("42")
+      .status(status)
+      .build();
 
   let logger: MockProxy<Console>;
   let pipelines: MockProxy<IZCircleCiPipelineService>;
@@ -83,10 +84,12 @@ describe("ZRunCirclePipeline", () => {
 
     it("should return 1 if the pipeline service responds with a pipeline that has no id", async () => {
       // Arrange.
-      pipelines.create.mockResolvedValue({
-        id: "",
-        state: ZCirclePipelineState.Created,
-      });
+      pipelines.create.mockResolvedValue(
+        new ZCirclePipelineBuilder()
+          .id("")
+          .state(ZCirclePipelineState.Created)
+          .build(),
+      );
       const target = createTestTarget();
 
       // Act.
@@ -321,10 +324,12 @@ describe("ZRunCirclePipeline", () => {
 
     it("should return 1 if the pipeline errors while the workflows are being created", async () => {
       // Arrange.
-      pipelines.get.mockResolvedValue({
-        id: "42",
-        state: ZCirclePipelineState.Errored,
-      });
+      pipelines.get.mockResolvedValue(
+        new ZCirclePipelineBuilder()
+          .id("42")
+          .state(ZCirclePipelineState.Errored)
+          .build(),
+      );
       const target = createTestTarget();
 
       // Act.

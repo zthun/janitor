@@ -1,3 +1,5 @@
+import { cloneDeep, isUndefined, omitBy } from "lodash-es";
+
 /**
  * The lifecycle states of a CircleCI pipeline.
  */
@@ -57,4 +59,29 @@ export interface IZCirclePipeline {
  */
 export function isPipelineErrored(pipeline: IZCirclePipeline) {
   return pipeline?.state === ZCirclePipelineState.Errored;
+}
+
+/**
+ * Builds models of CircleCI pipelines.
+ */
+export class ZCirclePipelineBuilder {
+  private _pipeline: IZCirclePipeline = {
+    id: "",
+    state: ZCirclePipelineState.Created,
+  };
+
+  public id(id: string): this {
+    this._pipeline.id = id;
+    return this;
+  }
+
+  public state(state: ZCirclePipelineState): this {
+    this._pipeline.state = state;
+    return this;
+  }
+
+  public build(): IZCirclePipeline {
+    const clone = cloneDeep(this._pipeline);
+    return omitBy(clone, isUndefined) as IZCirclePipeline;
+  }
 }
