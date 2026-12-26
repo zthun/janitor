@@ -261,15 +261,20 @@ export class ZSyncDockerToNpm {
       await this._dockerOperations.login(user, pass);
 
       for (const version of builds) {
+        const to = `${repo}:${version}`;
+        this._logger.log(`Building ${to}`);
         await this._dockerOperations.build(repo, { version, target, file });
-        await this._dockerOperations.push(`${repo}:${version}`);
+        this._logger.log(`Pushing ${to}`);
+        await this._dockerOperations.push(to);
       }
 
       for (const { tag, version } of updates) {
-        const to = `${repo}:${version}`;
-        const from = `${repo}:${tag}`;
-        await this._dockerOperations.tag(to, from);
-        await this._dockerOperations.push(from);
+        const from = `${repo}:${version}`;
+        const to = `${repo}:${tag}`;
+        this._logger.log(`Tagging ${to} from ${from}`);
+        await this._dockerOperations.tag(from, to);
+        this._logger.log(`Pushing ${to}`);
+        await this._dockerOperations.push(to);
       }
 
       return 0;
