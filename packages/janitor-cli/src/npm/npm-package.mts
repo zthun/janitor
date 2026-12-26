@@ -11,11 +11,6 @@ export interface IZNpmPackage {
   "dist-tags": Record<string, string>;
 
   /**
-   * The timestamp each version of the package was published.
-   */
-  time: Record<string, string>;
-
-  /**
    * The metadata for each version of the package, keyed by version.
    */
   versions: Record<string, unknown>;
