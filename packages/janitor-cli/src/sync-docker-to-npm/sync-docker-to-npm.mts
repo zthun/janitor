@@ -164,12 +164,15 @@ export class ZSyncDockerToNpm {
     repo: string,
     npmPackage: IZNpmPackage,
     tags: IZContainerTag[],
+    builds: string[],
     includePrereleases: boolean,
   ) {
     const labels = Object.entries(npmPackage["dist-tags"]);
 
     // Every dist tag that does not already match the version on dockerhub
-    // needs to be updated to the matched version.
+    // needs to be updated to the matched version.  A dist tag that has not
+    // been published to dockerhub yet is created, and a dist tag whose
+    // version is being built in this run is updated after the build.
     const updates: { tag: string; version: string }[] = [];
 
     for (const [tag, version] of labels) {
@@ -180,11 +183,17 @@ export class ZSyncDockerToNpm {
       const dockerTag = tags.find((item) => item.name === tag);
       const versionTag = tags.find((item) => item.name === version);
 
-      if (
-        dockerTag &&
-        versionTag &&
-        dockerTag.images?.[0]?.digest !== versionTag.images?.[0]?.digest
-      ) {
+      // The version image either already exists on dockerhub or will be
+      // built in this run.
+      const willPublish = Boolean(versionTag) || builds.includes(version);
+
+      // The dist tag is out of date when it does not exist on dockerhub or
+      // when it points at a different image than the version it maps to.
+      const isOutOfDate =
+        !dockerTag ||
+        dockerTag.images?.[0]?.digest !== versionTag?.images?.[0]?.digest;
+
+      if (willPublish && isOutOfDate) {
         updates.push({ tag, version });
         this._logger.log(`${repo}:${tag} will be updated to ${version}`);
       }
@@ -205,9 +214,9 @@ export class ZSyncDockerToNpm {
    * 3. For every npm version missing from dockerhub, build a container tagged
    *    with that version.  Builds do not happen on a dry run.
    * 4. Get the dist-tags for the package from npm.
-   * 5. For each dist tag whose version does not match dockerhub, update the
-   *    container tag to the matched version.  Tag updates do not happen on a
-   *    dry run.
+   * 5. For each dist tag whose version does not match dockerhub, or that has
+   *    not been published yet, update or create the container tag to point at
+   *    the matched version.  Tag updates do not happen on a dry run.
    * 6. Print all containers that will be published.
    * 7. Publish all pending containers when the dry run flag is not set.
    *
@@ -241,6 +250,7 @@ export class ZSyncDockerToNpm {
         repo,
         npmPackage,
         tags,
+        builds,
         includePrereleases,
       );
 

@@ -224,9 +224,56 @@ describe("ZSyncDockerToNpm", () => {
       await target.run(options);
 
       // Assert.
-      expect(docker.push).toHaveBeenCalledExactlyOnceWith(
+      expect(docker.build).toHaveBeenCalledTimes(1);
+      expect(docker.push).toHaveBeenCalledWith("zthun/janitor-cli:12.3.0");
+      expect(docker.push).not.toHaveBeenCalledWith("zthun/janitor-cli:12.2.5");
+    });
+
+    it("should create the latest dist tag when it is missing from dockerhub", async () => {
+      // Arrange.
+      tags.list.mockResolvedValue([
+        new ZContainerTagBuilder()
+          .name("12.2.5")
+          .image("sha256:aaa111")
+          .build(),
+      ]);
+      const target = createTestTarget();
+
+      // Act.
+      await target.run(options);
+
+      // Assert.
+      expect(docker.tag).toHaveBeenCalledWith(
         "zthun/janitor-cli:12.3.0",
+        "zthun/janitor-cli:latest",
       );
+      expect(docker.push).toHaveBeenCalledWith("zthun/janitor-cli:latest");
+    });
+
+    it("should update the latest dist tag when its version is being built in this run", async () => {
+      // Arrange.
+      tags.list.mockResolvedValue([
+        new ZContainerTagBuilder()
+          .name("12.2.5")
+          .image("sha256:aaa111")
+          .build(),
+        new ZContainerTagBuilder()
+          .name("latest")
+          .image("sha256:aaa111")
+          .build(),
+      ]);
+      const target = createTestTarget();
+
+      // Act.
+      await target.run(options);
+
+      // Assert.
+      expect(docker.build).toHaveBeenCalledTimes(1);
+      expect(docker.tag).toHaveBeenCalledWith(
+        "zthun/janitor-cli:12.3.0",
+        "zthun/janitor-cli:latest",
+      );
+      expect(docker.push).toHaveBeenCalledWith("zthun/janitor-cli:latest");
     });
 
     it("should not publish anything when every version and dist tag already matches dockerhub", async () => {
@@ -275,9 +322,10 @@ describe("ZSyncDockerToNpm", () => {
       await target.run(unscoped);
 
       // Assert.
-      expect(docker.push).toHaveBeenCalledTimes(2);
+      expect(docker.push).toHaveBeenCalledTimes(3);
       expect(docker.push).toHaveBeenCalledWith("zthun/janitor-cli:12.2.5");
       expect(docker.push).toHaveBeenCalledWith("zthun/janitor-cli:12.3.0");
+      expect(docker.push).toHaveBeenCalledWith("zthun/janitor-cli:latest");
     });
   });
 
@@ -293,7 +341,13 @@ describe("ZSyncDockerToNpm", () => {
       .version("12.4.0-beta.1")
       .build();
 
-    const prereleaseTags: IZContainerTag[] = [
+    /**
+     * Tags where 12.3.0 matches the latest dist tag target, but the latest
+     * dist tag is out of date and the beta dist tag points at a prerelease.
+     */
+    const mixedTags: IZContainerTag[] = [
+      new ZContainerTagBuilder().name("12.3.0").image("sha256:bbb222").build(),
+      new ZContainerTagBuilder().name("latest").image("sha256:ccc444").build(),
       new ZContainerTagBuilder().name("beta").image("sha256:aaa111").build(),
       new ZContainerTagBuilder()
         .name("12.4.0-beta.1")
@@ -334,20 +388,27 @@ describe("ZSyncDockerToNpm", () => {
     it("should not re-tag a dist-tag that points at a prerelease version", async () => {
       // Arrange.
       npm.get.mockResolvedValue(npmPackageWithPrerelease);
-      tags.list.mockResolvedValue(prereleaseTags);
+      tags.list.mockResolvedValue(mixedTags);
       const target = createTestTarget();
 
       // Act.
       await target.run(options);
 
       // Assert.
-      expect(docker.tag).not.toHaveBeenCalled();
+      expect(docker.tag).toHaveBeenCalledWith(
+        "zthun/janitor-cli:12.3.0",
+        "zthun/janitor-cli:latest",
+      );
+      expect(docker.tag).not.toHaveBeenCalledWith(
+        "zthun/janitor-cli:12.4.0-beta.1",
+        "zthun/janitor-cli:beta",
+      );
     });
 
     it("should re-tag a dist-tag that points at a prerelease version when includePrereleases is set", async () => {
       // Arrange.
       npm.get.mockResolvedValue(npmPackageWithPrerelease);
-      tags.list.mockResolvedValue(prereleaseTags);
+      tags.list.mockResolvedValue(mixedTags);
       const target = createTestTarget();
 
       // Act.
