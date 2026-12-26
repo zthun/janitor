@@ -1,6 +1,13 @@
 import type { StringValue } from "ms";
 import ms from "ms";
 
+import {
+  type IZCircleItems,
+  type IZCirclePipeline,
+  type IZCircleWorkflow,
+  ZCircleWorkflowStatus,
+} from "./circle-ci.mjs";
+
 // Ten Seconds
 const TenSeconds = 10000;
 
@@ -10,7 +17,7 @@ const FiveMinutes = 300000;
 /**
  * The name of the project to run the pipeline for.
  */
-export interface IZRunCirclePipeline {
+export interface IZRunCirclePipelineOptions {
   /**
    * The name of the project to run.
    */
@@ -60,13 +67,6 @@ export interface IZRunCirclePipeline {
   interval?: StringValue;
 }
 
-export interface IZCirclePipeline {
-  created_at: string;
-  id: string;
-  number: number;
-  state: "pending";
-}
-
 /**
  * A command to start a circle ci pipeline.
  */
@@ -96,7 +96,7 @@ export class ZRunCirclePipeline {
    *        if the circle-ci pipeline completes successfully, and 1 if it fails.
    *        It also returns 1 if the token is falsy.
    */
-  public async run(options: IZRunCirclePipeline): Promise<number> {
+  public async run(options: IZRunCirclePipelineOptions): Promise<number> {
     const {
       org,
       project,
@@ -131,8 +131,8 @@ export class ZRunCirclePipeline {
       return 1;
     }
 
-    const json = await response.json();
-    const pipeline = json as IZCirclePipeline;
+    const pipelineJson = await response.json();
+    const pipeline = pipelineJson as IZCirclePipeline;
 
     if (!pipeline?.id) {
       this._logger.error("CircleCI did not return a pipeline id.");
@@ -155,8 +155,6 @@ export class ZRunCirclePipeline {
     const deadline = Date.now() + waitMs;
 
     while (Date.now() < deadline) {
-      await new Promise((resolve) => setTimeout(resolve, intervalMs));
-
       const workflowResponse = await fetch(
         `https://circleci.com/api/v2/pipeline/${pipeline.id}/workflow`,
         { headers },
@@ -169,25 +167,26 @@ export class ZRunCirclePipeline {
         return 1;
       }
 
-      const workflows = (await workflowResponse.json()) as {
-        items?: Array<{ status?: string }>;
-      };
+      const workflowsJson = await workflowResponse.json();
+      const workflows = workflowsJson as IZCircleItems<IZCircleWorkflow>;
 
       const status = workflows?.items?.[0]?.status;
       this._logger.log(`CircleCI workflow status: ${status}`);
 
-      if (status === "success") {
+      if (status === ZCircleWorkflowStatus.Success) {
         return 0;
       }
 
       if (
-        status === "failed" ||
-        status === "canceled" ||
-        status === "not_run"
+        status === ZCircleWorkflowStatus.Failed ||
+        status === ZCircleWorkflowStatus.NotRun ||
+        status === ZCircleWorkflowStatus.Canceled
       ) {
         this._logger.error(`Pipeline failed with status, ${status}`);
         return 1;
       }
+
+      await new Promise((resolve) => setTimeout(resolve, intervalMs));
     }
 
     this._logger.error(`CircleCI pipeline did not complete within ${wait}.`);

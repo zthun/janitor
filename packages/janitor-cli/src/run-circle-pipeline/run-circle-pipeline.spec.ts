@@ -13,11 +13,11 @@ import {
 } from "vitest";
 import { mock } from "vitest-mock-extended";
 
-import type { IZRunCirclePipeline } from "./run-circle-pipeline.mjs";
+import type { IZRunCirclePipelineOptions } from "./run-circle-pipeline.mjs";
 import { ZRunCirclePipeline } from "./run-circle-pipeline.mjs";
 
 describe("ZRunCirclePipeline", () => {
-  const options: IZRunCirclePipeline = {
+  const options: IZRunCirclePipelineOptions = {
     org: "zthun",
     project: "janitor",
     token: "MOCK-CIRCLE-TOKEN",
@@ -58,7 +58,7 @@ describe("ZRunCirclePipeline", () => {
   describe("Failed to create pipeline run", () => {
     it("should return 1 if the token is falsy", async () => {
       // Arrange.
-      const missing: IZRunCirclePipeline = { ...options, token: "" };
+      const missing: IZRunCirclePipelineOptions = { ...options, token: "" };
       const target = createTestTarget();
 
       // Act.
@@ -71,7 +71,10 @@ describe("ZRunCirclePipeline", () => {
     it("should return 1 if the response to run the pipeline returns a non ok status", async () => {
       // Arrange.
       const target = createTestTarget();
-      const notfound: IZRunCirclePipeline = { ...options, project: "helpful" };
+      const notfound: IZRunCirclePipelineOptions = {
+        ...options,
+        project: "helpful",
+      };
 
       // Act.
       const actual = await target.run(notfound);
