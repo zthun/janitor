@@ -1,6 +1,6 @@
 {
   "name": "@zthun/janitor-cli",
-  "version": "21.3.3",
+  "version": "21.3.4",
   "description": "A command line application for general cleanup and pipeline work for zthun scoped projects.",
   "type": "module",
   "bin": {

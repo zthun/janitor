@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [21.3.4](https://github.com/zthun/janitor/compare/v21.3.3...v21.3.4) (2026-12-26)
+
+### Bug Fixes
+
+* agents folder is no longer ignored ([c252834](https://github.com/zthun/janitor/commit/c25283447385ea7dce7d455d36b5ca2223ab3e10))
+
+
 ## [21.3.3](https://github.com/zthun/janitor/compare/v21.3.1...v21.3.3) (2026-12-26)
 
 **Note:** Version bump only for package @zthun/janitor-eslint-config
