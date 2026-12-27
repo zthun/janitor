@@ -12,7 +12,7 @@
   "scripts": {
     "build": "vite build",
     "run-circle-pipeline": "tsx src/main.mts run-circle-pipeline zthun janitor --branch latest --wait 5m",
-    "sync-docker-to-npm": "tsx src/main.mts sync-docker-to-npm @zthun/janitor-cli --target janitor-cli"
+    "sync-docker-to-npm": "tsx src/main.mts sync-docker-to-npm @zthun/janitor-cli"
   },
   "license": "MIT",
   "repository": {

@@ -25,8 +25,3 @@ RUN --mount=type=secret,id=GIT_CREDENTIALS,dst=/root/.git-credentials,required=t
     --mount=type=secret,id=NPM_ID_TOKEN,env=NPM_ID_TOKEN,required=true \
     --mount=type=secret,id=GH_TOKEN,env=GH_TOKEN,required=true \
     CIRCLECI=true yarn release
-
-FROM node:lts-alpine AS janitor-cli
-ARG VERSION
-RUN npm install -g @zthun/janitor-cli@${VERSION:-latest}
-CMD ["janitor"]
