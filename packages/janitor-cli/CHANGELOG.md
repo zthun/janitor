@@ -3,6 +3,14 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [21.4.3](https://github.com/zthun/janitor/compare/v21.4.2...v21.4.3) (2026-12-27)
+
+**Note:** Version bump only for package @zthun/janitor-cli
+
+
+
+
+
 ## [21.4.2](https://github.com/zthun/janitor/compare/v21.4.1...v21.4.2) (2026-12-27)
 
 ### Bug Fixes
