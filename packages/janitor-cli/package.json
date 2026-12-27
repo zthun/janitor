@@ -11,7 +11,8 @@
   },
   "scripts": {
     "build": "vite build",
-    "debug:run-circle-pipeline": "tsx src/main.mts run-circle-pipeline zthun janitor --branch latest --wait 5m"
+    "run-circle-pipeline": "tsx src/main.mts run-circle-pipeline zthun janitor --branch latest --wait 5m",
+    "sync-docker-to-npm": "tsx src/main.mts sync-docker-to-npm @zthun/janitor-cli"
   },
   "license": "MIT",
   "repository": {
@@ -24,6 +25,7 @@
   ],
   "dependencies": {
     "commander": "^15.1.0",
+    "lodash-es": "^4.18.1",
     "ms": "^2.1.3"
   },
   "devDependencies": {
@@ -31,7 +33,7 @@
     "msw": "^3.0.13",
     "tsx": "^4.23.16",
     "typescript": "^6.0.3",
-    "undici": "^8.4.1",
+    "undici": "^8.14.1",
     "vite": "^8.4.6",
     "vitest": "^5.1.2",
     "vitest-mock-extended": "^6.0.1"

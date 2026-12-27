@@ -1,3 +1,5 @@
+import { cloneDeep, isUndefined, omitBy } from "lodash-es";
+
 /**
  * Workflow states that indicate the workflow did not succeed.
  */
@@ -123,4 +125,41 @@ export function isWorkflowSucceeded(wf: IZCircleWorkflow) {
   return Object.values(ZCircleWorkflowSuccess)
     .map((s) => s as ZCircleWorkflowStatus)
     .includes(wf.status);
+}
+
+/**
+ * Builds models of CircleCI workflows.
+ */
+export class ZCircleWorkflowBuilder {
+  private _workflow: IZCircleWorkflow = {
+    id: "",
+    name: "",
+    pipeline_id: "",
+    status: ZCircleWorkflowRunning.Running,
+  };
+
+  public id(id: string): this {
+    this._workflow.id = id;
+    return this;
+  }
+
+  public name(name: string): this {
+    this._workflow.name = name;
+    return this;
+  }
+
+  public pipelineId(pipelineId: string): this {
+    this._workflow.pipeline_id = pipelineId;
+    return this;
+  }
+
+  public status(status: ZCircleWorkflowStatus): this {
+    this._workflow.status = status;
+    return this;
+  }
+
+  public build(): IZCircleWorkflow {
+    const clone = cloneDeep(this._workflow);
+    return omitBy(clone, isUndefined) as IZCircleWorkflow;
+  }
 }
