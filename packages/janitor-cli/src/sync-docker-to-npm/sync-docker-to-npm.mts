@@ -265,6 +265,7 @@ export class ZSyncDockerToNpm {
       }
 
       await this._dockerOperations.login(user, pass);
+      await this._dockerOperations.create();
 
       for (const version of builds) {
         const to = `${repo}:${version}`;

@@ -49,6 +49,43 @@ describe("ZDockerOperationsCli", () => {
     vi.resetAllMocks();
   });
 
+  describe("create", () => {
+    it("should invoke buildx to create the build context and resolve on success", async () => {
+      // Arrange.
+      const { child, close } = createFakeChild();
+      mockedSpawn.mockReturnValue(child);
+      const target = createTestTarget();
+
+      // Act.
+      const promise = target.create();
+      close(0);
+
+      // Assert.
+      await expect(promise).resolves.toBeUndefined();
+      expect(mockedSpawn).toHaveBeenCalledWith(
+        "docker",
+        ["buildx", "create", "--use"],
+        { stdio: "inherit" },
+      );
+    });
+
+    it("should reject when the build context fails to create", async () => {
+      // Arrange.
+      const { child, close } = createFakeChild();
+      mockedSpawn.mockReturnValue(child);
+      const target = createTestTarget();
+
+      // Act.
+      const promise = target.create();
+      close(1);
+
+      // Assert.
+      await expect(promise).rejects.toThrow(
+        "docker buildx create --use exited with code 1.",
+      );
+    });
+  });
+
   describe("build", () => {
     it("should invoke buildx to build the container for every platform and resolve on success", async () => {
       // Arrange.
