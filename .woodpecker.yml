@@ -97,4 +97,5 @@ steps:
       - npm install --global corepack
       - corepack enable
       - yarn install
+      - docker buildx create --use
       - yarn workspace @zthun/janitor-cli sync-docker-to-npm
