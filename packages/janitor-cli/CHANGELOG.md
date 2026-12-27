@@ -3,6 +3,14 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [21.4.1](https://github.com/zthun/janitor/compare/v21.4.0...v21.4.1) (2026-12-27)
+
+### Bug Fixes
+
+* no builds or updates logs that you're in sync ([020c297](https://github.com/zthun/janitor/commit/020c297dc9e76d03d73504a580125bd031bddd0f))
+* sync-docker-to-npm now creates the buildx context ([a3781c9](https://github.com/zthun/janitor/commit/a3781c97db47aaef65d49e11e5d055e56d846ac0))
+
+
 # [21.4.0](https://github.com/zthun/janitor/compare/v21.3.5...v21.4.0) (2026-12-27)
 
 ### Features
