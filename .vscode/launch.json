@@ -14,9 +14,7 @@
         "--branch",
         "latest",
         "--wait",
-        "15m",
-        "--interval",
-        "30s"
+        "5m"
       ],
       "cwd": "${workspaceFolder}",
       "console": "integratedTerminal"
@@ -28,7 +26,7 @@
       "runtimeExecutable": "${workspaceFolder}/node_modules/.bin/tsx",
       "program": "${workspaceFolder}/packages/janitor-cli/src/main.mts",
       "args": [
-        "sync-dockerhub-to-npm",
+        "sync-docker-to-npm",
         "@zthun/janitor-cli",
         "--target",
         "janitor-cli",
