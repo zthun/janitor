@@ -19,7 +19,7 @@ export class ZDockerOperationsCli implements IZDockerOperations {
   /**
    * The name of the buildx builder used for multi-platform builds.
    */
-  public static readonly BuildXName = "buildx-janitor-cli";
+  public static readonly BuildXName = "janitor";
 
   /**
    * Runs the docker cli with the given arguments.
