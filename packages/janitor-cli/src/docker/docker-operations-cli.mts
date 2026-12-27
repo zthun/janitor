@@ -16,6 +16,8 @@ const Platforms = "linux/amd64,linux/arm64";
  * Docker operations that shell out to the docker cli.
  */
 export class ZDockerOperationsCli implements IZDockerOperations {
+  public static readonly BuildXName = "buildx-janitor-cli";
+
   /**
    * Runs the docker cli with the given arguments.
    *
@@ -54,22 +56,28 @@ export class ZDockerOperationsCli implements IZDockerOperations {
   }
 
   /**
-   * Logs in through the docker cli.
+   * @inheritdoc
    */
   public login(user: string, pass: string): Promise<void> {
     return this._run(["login", "--username", user, "--password-stdin"], pass);
   }
 
   /**
-   * Creates a new buildx build context and makes it the current builder.
+   * @inheritdoc
    */
-  public create(): Promise<void> {
-    return this._run(["buildx", "create", "--use"]);
+  public async create(): Promise<void> {
+    const { BuildXName } = ZDockerOperationsCli;
+
+    try {
+      await this._run(["buildx", "use", BuildXName]);
+    } catch {
+      // Driver container driver does not exist yet and should be created.
+      await this._run(["buildx", "create", "--name", BuildXName, "--use"]);
+    }
   }
 
   /**
-   * Builds an oci container through the docker cli with buildx for every
-   * supported platform and pushes the result to the registry.
+   * @inheritdoc
    */
   public build(
     container: string,
@@ -99,10 +107,7 @@ export class ZDockerOperationsCli implements IZDockerOperations {
   }
 
   /**
-   * Tags an oci container image that is already published to the registry with
-   * a new tag through buildx imagetools.  The tag is created on the registry
-   * itself, so the source image does not need to exist locally, and the new
-   * tag is pushed in the same command.
+   * @inheritdoc
    */
   public tag(image: string, tag: string): Promise<void> {
     return this._run(["buildx", "imagetools", "create", "-t", tag, image]);

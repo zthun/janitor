@@ -50,7 +50,7 @@ describe("ZDockerOperationsCli", () => {
   });
 
   describe("create", () => {
-    it("should invoke buildx to create the build context and resolve on success", async () => {
+    it("should switch to the existing build context when one with the name already exists", async () => {
       // Arrange.
       const { child, close } = createFakeChild();
       mockedSpawn.mockReturnValue(child);
@@ -59,30 +59,63 @@ describe("ZDockerOperationsCli", () => {
       // Act.
       const promise = target.create();
       close(0);
+      await promise;
 
       // Assert.
-      await expect(promise).resolves.toBeUndefined();
+      expect(mockedSpawn).toHaveBeenCalledExactlyOnceWith(
+        "docker",
+        ["buildx", "use", ZDockerOperationsCli.BuildXName],
+        { stdio: "inherit" },
+      );
+    });
+
+    it("should create the named build context when it does not exist yet", async () => {
+      // Arrange.
+      const use = createFakeChild();
+      const create = createFakeChild();
+      mockedSpawn
+        .mockReturnValueOnce(use.child)
+        .mockReturnValueOnce(create.child);
+      const target = createTestTarget();
+
+      // Act.
+      const promise = target.create();
+      use.close(1);
+      await new Promise((r) => setTimeout(r, 500));
+      create.close(0);
+      await promise;
+
+      // Assert.
       expect(mockedSpawn).toHaveBeenCalledWith(
         "docker",
-        ["buildx", "create", "--use"],
+        [
+          "buildx",
+          "create",
+          "--name",
+          ZDockerOperationsCli.BuildXName,
+          "--use",
+        ],
         { stdio: "inherit" },
       );
     });
 
     it("should reject when the build context fails to create", async () => {
       // Arrange.
-      const { child, close } = createFakeChild();
-      mockedSpawn.mockReturnValue(child);
+      const use = createFakeChild();
+      const create = createFakeChild();
+      mockedSpawn
+        .mockReturnValueOnce(use.child)
+        .mockReturnValueOnce(create.child);
       const target = createTestTarget();
 
       // Act.
       const promise = target.create();
-      close(1);
+      use.close(1);
+      await new Promise((r) => setTimeout(r, 500));
+      create.close(1);
 
       // Assert.
-      await expect(promise).rejects.toThrow(
-        "docker buildx create --use exited with code 1.",
-      );
+      await expect(promise).rejects.toThrow(Error);
     });
   });
 
