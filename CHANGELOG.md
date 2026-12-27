@@ -3,6 +3,17 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [21.4.0](https://github.com/zthun/janitor/compare/v21.3.5...v21.4.0) (2026-12-27)
+
+### Features
+
+* new command for sync dockerhub to npm ([e79f084](https://github.com/zthun/janitor/commit/e79f0846030402d9def4b941933e9a42763d41c1))
+* npm package feature support ([fb42fd1](https://github.com/zthun/janitor/commit/fb42fd1852988b3ddf6c79d07bde95b0ab7a70f5))
+* support to run the docker cli for operations ([b0e56ac](https://github.com/zthun/janitor/commit/b0e56ac42ba5c05d5f7b315f8a8918a52cdcae8a))
+* sync docker to npm supports multiple platforms ([67bd45d](https://github.com/zthun/janitor/commit/67bd45deb7dc050a984878e49ae75903f18eee38))
+* sync dockerhub to npm syncs packages from npm to tags on dockerhub ([c2329fb](https://github.com/zthun/janitor/commit/c2329fb541c1d2180c88f5c46157c700cf79efe1))
+
+
 ## [21.3.5](https://github.com/zthun/janitor/compare/v21.3.4...v21.3.5) (2026-12-26)
 
 ### Bug Fixes
