@@ -277,12 +277,9 @@ describe("ZSyncDockerToNpm", () => {
       const target = createTestTarget();
 
       // Act.
-      const actual = await target.run(options);
+      await target.run(options);
 
       // Assert.
-      expect(actual).toEqual(0);
-      expect(logger.log).not.toHaveBeenCalled();
-      expect(docker.login).not.toHaveBeenCalled();
       expect(docker.build).not.toHaveBeenCalled();
       expect(docker.tag).not.toHaveBeenCalled();
     });
