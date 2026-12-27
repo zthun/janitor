@@ -29,22 +29,22 @@ export const ExtEs = [...ExtJs, ...ExtJsx, ...ExtTs, ...ExtTsx];
 export const ExtCss = ["css"];
 
 /**
- * HTML specific extensions
+ * HTML specific extensions.
  */
 export const ExtHtml = ["html", "htm"];
 
 /**
- * Markdown specific extensions
+ * Markdown specific extensions.
  */
 export const ExtMd = ["md"];
 
 /**
- * JSON specific extensions
+ * JSON specific extensions.
  */
 export const ExtJson = ["json", "jsonc", "json5"];
 
 /**
- * Yaml specific extensions
+ * Yaml specific extensions.
  */
 export const ExtYaml = ["yml", "yaml"];
 

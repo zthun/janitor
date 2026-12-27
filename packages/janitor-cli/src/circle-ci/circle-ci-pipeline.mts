@@ -70,16 +70,40 @@ export class ZCirclePipelineBuilder {
     state: ZCirclePipelineState.Created,
   };
 
+  /**
+   * Sets the unique identifier of the pipeline.
+   *
+   * @param id -
+   *        The unique identifier of the pipeline.
+   *
+   * @returns
+   *        This builder for chaining.
+   */
   public id(id: string): this {
     this._pipeline.id = id;
     return this;
   }
 
+  /**
+   * Sets the lifecycle state of the pipeline.
+   *
+   * @param state -
+   *        The current lifecycle state of the pipeline.
+   *
+   * @returns
+   *        This builder for chaining.
+   */
   public state(state: ZCirclePipelineState): this {
     this._pipeline.state = state;
     return this;
   }
 
+  /**
+   * Builds the pipeline model.
+   *
+   * @returns
+   *        A new pipeline with the configured values.
+   */
   public build(): IZCirclePipeline {
     const clone = cloneDeep(this._pipeline);
     return omitBy(clone, isUndefined) as IZCirclePipeline;

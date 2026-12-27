@@ -27,16 +27,41 @@ export interface IZCirclePage<T> {
 export class ZCirclePageBuilder<T> {
   private _page: IZCirclePage<T> = { items: [] };
 
+  /**
+   * Sets the items on this page.
+   *
+   * @param items -
+   *        The items on this page.
+   *
+   * @returns
+   *        This builder for chaining.
+   */
   public items(items: T[]): this {
     this._page.items = items;
     return this;
   }
 
+  /**
+   * Sets the token for the next page of results.
+   *
+   * @param token -
+   *        The token for the next page, or `null` when there are no more
+   *        pages.
+   *
+   * @returns
+   *        This builder for chaining.
+   */
   public nextPageToken(token: string | null): this {
     this._page.next_page_token = token;
     return this;
   }
 
+  /**
+   * Builds the page model.
+   *
+   * @returns
+   *        A new page with the configured values.
+   */
   public build(): IZCirclePage<T> {
     const clone = cloneDeep(this._page);
     return omitBy(clone, isUndefined) as IZCirclePage<T>;

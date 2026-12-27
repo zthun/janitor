@@ -16,6 +16,9 @@ const Platforms = "linux/amd64,linux/arm64";
  * Docker operations that shell out to the docker cli.
  */
 export class ZDockerOperationsCli implements IZDockerOperations {
+  /**
+   * The name of the buildx builder used for multi-platform builds.
+   */
   public static readonly BuildXName = "buildx-janitor-cli";
 
   /**
