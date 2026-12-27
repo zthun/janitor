@@ -36,28 +36,28 @@ steps:
     when: *ci
     <<: *docker-build
     commands:
-      - docker build --target check --progress=plain .
+      - docker buildx build --target check --progress=plain .
 
   - name: analyze
     depends_on: [setup]
     when: *ci
     <<: *docker-build
     commands:
-      - docker build --target analyze --progress=plain .
+      - docker buildx build --target analyze --progress=plain .
 
   - name: test
     depends_on: [setup]
     when: *ci
     <<: *docker-build
     commands:
-      - docker build --target test --progress=plain .
+      - docker buildx build --target test --progress=plain .
 
   - name: build
     depends_on: [setup]
     when: *ci
     <<: *docker-build
     commands:
-      - docker build --target build --progress=plain .
+      - docker builds build --target build --progress=plain .
 
   - name: release
     depends_on: [check, analyze, test, build]
