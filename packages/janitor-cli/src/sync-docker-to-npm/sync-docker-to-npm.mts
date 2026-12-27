@@ -212,11 +212,12 @@ export class ZSyncDockerToNpm {
    *    includePrereleases option is set.
    * 2. Get the tags for the container from dockerhub.
    * 3. For every npm version missing from dockerhub, build a container tagged
-   *    with that version.  Builds do not happen on a dry run.
+   *    with that version for every supported platform and push it to the
+   *    registry.  Builds do not happen on a dry run.
    * 4. Get the dist-tags for the package from npm.
    * 5. For each dist tag whose version does not match dockerhub, or that has
-   *    not been published yet, update or create the container tag to point at
-   *    the matched version.  Tag updates do not happen on a dry run.
+   *    not been published yet, create the container tag on the registry to
+   *    point at the matched version.  Tag updates do not happen on a dry run.
    * 6. Print all containers that will be published.
    * 7. Publish all pending containers when the dry run flag is not set.
    *
@@ -262,10 +263,8 @@ export class ZSyncDockerToNpm {
 
       for (const version of builds) {
         const to = `${repo}:${version}`;
-        this._logger.log(`Building ${to}`);
+        this._logger.log(`Building and pushing ${to}`);
         await this._dockerOperations.build(repo, { version, target, file });
-        this._logger.log(`Pushing ${to}`);
-        await this._dockerOperations.push(to);
       }
 
       for (const { tag, version } of updates) {
@@ -273,8 +272,6 @@ export class ZSyncDockerToNpm {
         const to = `${repo}:${tag}`;
         this._logger.log(`Tagging ${to} from ${from}`);
         await this._dockerOperations.tag(from, to);
-        this._logger.log(`Pushing ${to}`);
-        await this._dockerOperations.push(to);
       }
 
       return 0;

@@ -6,6 +6,13 @@ import type {
 } from "./docker-operations.mjs";
 
 /**
+ * The platforms that every container is built for.  Multi-platform builds
+ * require a buildx builder that supports them, such as one with the
+ * docker-container driver.
+ */
+const Platforms = "linux/amd64,linux/arm64";
+
+/**
  * Docker operations that shell out to the docker cli.
  */
 export class ZDockerOperationsCli implements IZDockerOperations {
@@ -54,7 +61,8 @@ export class ZDockerOperationsCli implements IZDockerOperations {
   }
 
   /**
-   * Builds an oci container through the docker cli.
+   * Builds an oci container through the docker cli with buildx for every
+   * supported platform and pushes the result to the registry.
    */
   public build(
     container: string,
@@ -63,7 +71,11 @@ export class ZDockerOperationsCli implements IZDockerOperations {
     const { file = "Dockerfile", version = "latest", target } = options;
 
     const args = [
+      "buildx",
       "build",
+      "--platform",
+      Platforms,
+      "--push",
       "--build-arg",
       `VERSION=${version}`,
       "-t",
@@ -80,16 +92,12 @@ export class ZDockerOperationsCli implements IZDockerOperations {
   }
 
   /**
-   * Tags an oci container through the docker cli.
+   * Tags an oci container image that is already published to the registry with
+   * a new tag through buildx imagetools.  The tag is created on the registry
+   * itself, so the source image does not need to exist locally, and the new
+   * tag is pushed in the same command.
    */
   public tag(image: string, tag: string): Promise<void> {
-    return this._run(["tag", image, tag]);
-  }
-
-  /**
-   * Pushes an oci container through the docker cli.
-   */
-  public push(image: string): Promise<void> {
-    return this._run(["push", image]);
+    return this._run(["buildx", "imagetools", "create", "-t", tag, image]);
   }
 }

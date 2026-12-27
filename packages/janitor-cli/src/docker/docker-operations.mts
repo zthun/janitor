@@ -47,7 +47,12 @@ export interface IZDockerOperations {
   login(user: string, pass: string): Promise<void>;
 
   /**
-   * Builds an oci container for a version of an npm package.
+   * Builds an oci container for a version of an npm package for every
+   * supported platform and pushes it to the registry.
+   *
+   * Multi-platform builds do not produce a local image, so the build and the
+   * push happen in the same command.  This requires a buildx builder that
+   * supports multiple platforms, such as one with the docker-container driver.
    *
    * @param container -
    *        The name of the container to build, such as zthun/janitor-cli.
@@ -57,13 +62,18 @@ export interface IZDockerOperations {
    *        and stage.
    *
    * @returns
-   *        A promise that resolves when the build succeeds.  The promise
-   *        rejects when the build fails.
+   *        A promise that resolves when the build and push succeed.  The
+   *        promise rejects when either fails.
    */
   build(container: string, options?: IZDockerBuildOptions): Promise<void>;
 
   /**
-   * Tags an existing oci container image with a new tag.
+   * Tags an oci container image that is already published to the registry with
+   * a new tag.
+   *
+   * The tag is created on the registry itself through buildx imagetools, so
+   * the source image does not need to exist locally and the new tag is pushed
+   * in the same command.
    *
    * @param image -
    *        The source image to tag, such as zthun/janitor-cli:12.3.0.
@@ -76,16 +86,4 @@ export interface IZDockerOperations {
    *        rejects when the tag fails.
    */
   tag(image: string, tag: string): Promise<void>;
-
-  /**
-   * Pushes an oci container image to our docker repository.
-   *
-   * @param image -
-   *        The image to push, such as zthun/janitor-cli:12.3.0.
-   *
-   * @returns
-   *        A promise that resolves when the push succeeds.  The promise
-   *        rejects when the push fails.
-   */
-  push(image: string): Promise<void>;
 }

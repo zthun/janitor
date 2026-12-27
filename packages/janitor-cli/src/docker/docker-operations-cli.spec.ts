@@ -50,7 +50,7 @@ describe("ZDockerOperationsCli", () => {
   });
 
   describe("build", () => {
-    it("should invoke the docker cli with the version build argument and resolve on success", async () => {
+    it("should invoke buildx to build the container for every platform and resolve on success", async () => {
       // Arrange.
       const { child, close } = createFakeChild();
       mockedSpawn.mockReturnValue(child);
@@ -69,7 +69,11 @@ describe("ZDockerOperationsCli", () => {
       expect(mockedSpawn).toHaveBeenCalledWith(
         "docker",
         [
+          "buildx",
           "build",
+          "--platform",
+          "linux/amd64,linux/arm64",
+          "--push",
           "--build-arg",
           "VERSION=12.3.0",
           "-t",
@@ -82,7 +86,7 @@ describe("ZDockerOperationsCli", () => {
       );
     });
 
-    it("should invoke the docker cli with the target stage when one is provided", async () => {
+    it("should invoke buildx with the target stage when one is provided", async () => {
       // Arrange.
       const { child, close } = createFakeChild();
       mockedSpawn.mockReturnValue(child);
@@ -101,7 +105,11 @@ describe("ZDockerOperationsCli", () => {
       expect(mockedSpawn).toHaveBeenCalledWith(
         "docker",
         [
+          "buildx",
           "build",
+          "--platform",
+          "linux/amd64,linux/arm64",
+          "--push",
           "--build-arg",
           "VERSION=12.3.0",
           "-t",
@@ -128,7 +136,7 @@ describe("ZDockerOperationsCli", () => {
 
       // Assert.
       await expect(promise).rejects.toThrow(
-        "docker build --build-arg VERSION=latest -t zthun/janitor-cli:latest -f Dockerfile . exited with code 1.",
+        "docker buildx build --platform linux/amd64,linux/arm64 --push --build-arg VERSION=latest -t zthun/janitor-cli:latest -f Dockerfile . exited with code 1.",
       );
     });
 
@@ -186,7 +194,7 @@ describe("ZDockerOperationsCli", () => {
   });
 
   describe("tag", () => {
-    it("should invoke the docker cli to tag the image and resolve on success", async () => {
+    it("should invoke buildx imagetools to tag the image and resolve on success", async () => {
       // Arrange.
       const { child, close } = createFakeChild();
       mockedSpawn.mockReturnValue(child);
@@ -203,7 +211,14 @@ describe("ZDockerOperationsCli", () => {
       await expect(promise).resolves.toBeUndefined();
       expect(mockedSpawn).toHaveBeenCalledWith(
         "docker",
-        ["tag", "zthun/janitor-cli:12.3.0", "zthun/janitor-cli:latest"],
+        [
+          "buildx",
+          "imagetools",
+          "create",
+          "-t",
+          "zthun/janitor-cli:latest",
+          "zthun/janitor-cli:12.3.0",
+        ],
         { stdio: "inherit" },
       );
     });
@@ -223,44 +238,7 @@ describe("ZDockerOperationsCli", () => {
 
       // Assert.
       await expect(promise).rejects.toThrow(
-        "docker tag zthun/janitor-cli:12.3.0 zthun/janitor-cli:latest exited with code 1.",
-      );
-    });
-  });
-
-  describe("push", () => {
-    it("should invoke the docker cli to push the image and resolve on success", async () => {
-      // Arrange.
-      const { child, close } = createFakeChild();
-      mockedSpawn.mockReturnValue(child);
-      const target = createTestTarget();
-
-      // Act.
-      const promise = target.push("zthun/janitor-cli:12.3.0");
-      close(0);
-
-      // Assert.
-      await expect(promise).resolves.toBeUndefined();
-      expect(mockedSpawn).toHaveBeenCalledWith(
-        "docker",
-        ["push", "zthun/janitor-cli:12.3.0"],
-        { stdio: "inherit" },
-      );
-    });
-
-    it("should reject when the push fails", async () => {
-      // Arrange.
-      const { child, close } = createFakeChild();
-      mockedSpawn.mockReturnValue(child);
-      const target = createTestTarget();
-
-      // Act.
-      const promise = target.push("zthun/janitor-cli:12.3.0");
-      close(1);
-
-      // Assert.
-      await expect(promise).rejects.toThrow(
-        "docker push zthun/janitor-cli:12.3.0 exited with code 1.",
+        "docker buildx imagetools create -t zthun/janitor-cli:latest zthun/janitor-cli:12.3.0 exited with code 1.",
       );
     });
   });

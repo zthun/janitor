@@ -55,7 +55,6 @@ describe("ZSyncDockerToNpm", () => {
     docker.login.mockResolvedValue();
     docker.build.mockResolvedValue();
     docker.tag.mockResolvedValue();
-    docker.push.mockResolvedValue();
 
     tags = mock<IZContainerTagsService>();
     tags.list.mockResolvedValue([]);
@@ -133,19 +132,6 @@ describe("ZSyncDockerToNpm", () => {
       expect(actual).toEqual(1);
     });
 
-    it("should return 1 if the container push fails", async () => {
-      // Arrange.
-      const error = new Error("docker push failed");
-      docker.push.mockRejectedValue(error);
-      const target = createTestTarget();
-
-      // Act.
-      const actual = await target.run(options);
-
-      // Assert.
-      expect(actual).toEqual(1);
-    });
-
     it("should return 1 if the container tag update fails", async () => {
       // Arrange.
       const error = new Error("docker tag failed");
@@ -192,8 +178,14 @@ describe("ZSyncDockerToNpm", () => {
       await target.run(options);
 
       // Assert.
-      expect(docker.push).toHaveBeenCalledWith("zthun/janitor-cli:12.2.5");
-      expect(docker.push).toHaveBeenCalledWith("zthun/janitor-cli:12.3.0");
+      expect(docker.build).toHaveBeenCalledWith(
+        "zthun/janitor-cli",
+        expect.objectContaining({ version: "12.2.5" }),
+      );
+      expect(docker.build).toHaveBeenCalledWith(
+        "zthun/janitor-cli",
+        expect.objectContaining({ version: "12.3.0" }),
+      );
     });
 
     it("should not touch docker on a dry run", async () => {
@@ -207,7 +199,6 @@ describe("ZSyncDockerToNpm", () => {
       expect(docker.login).not.toHaveBeenCalled();
       expect(docker.build).not.toHaveBeenCalled();
       expect(docker.tag).not.toHaveBeenCalled();
-      expect(docker.push).not.toHaveBeenCalled();
     });
 
     it("should only publish the versions missing from dockerhub", async () => {
@@ -225,8 +216,14 @@ describe("ZSyncDockerToNpm", () => {
 
       // Assert.
       expect(docker.build).toHaveBeenCalledTimes(1);
-      expect(docker.push).toHaveBeenCalledWith("zthun/janitor-cli:12.3.0");
-      expect(docker.push).not.toHaveBeenCalledWith("zthun/janitor-cli:12.2.5");
+      expect(docker.build).toHaveBeenCalledWith(
+        "zthun/janitor-cli",
+        expect.objectContaining({ version: "12.3.0" }),
+      );
+      expect(docker.build).not.toHaveBeenCalledWith(
+        "zthun/janitor-cli",
+        expect.objectContaining({ version: "12.2.5" }),
+      );
     });
 
     it("should create the latest dist tag when it is missing from dockerhub", async () => {
@@ -247,7 +244,6 @@ describe("ZSyncDockerToNpm", () => {
         "zthun/janitor-cli:12.3.0",
         "zthun/janitor-cli:latest",
       );
-      expect(docker.push).toHaveBeenCalledWith("zthun/janitor-cli:latest");
     });
 
     it("should update the latest dist tag when its version is being built in this run", async () => {
@@ -273,7 +269,6 @@ describe("ZSyncDockerToNpm", () => {
         "zthun/janitor-cli:12.3.0",
         "zthun/janitor-cli:latest",
       );
-      expect(docker.push).toHaveBeenCalledWith("zthun/janitor-cli:latest");
     });
 
     it("should not publish anything when every version and dist tag already matches dockerhub", async () => {
@@ -290,7 +285,6 @@ describe("ZSyncDockerToNpm", () => {
       expect(docker.login).not.toHaveBeenCalled();
       expect(docker.build).not.toHaveBeenCalled();
       expect(docker.tag).not.toHaveBeenCalled();
-      expect(docker.push).not.toHaveBeenCalled();
     });
 
     it("should re-tag the dist tag when its version does not match dockerhub", async () => {
@@ -306,7 +300,6 @@ describe("ZSyncDockerToNpm", () => {
         "zthun/janitor-cli:12.3.0",
         "zthun/janitor-cli:latest",
       );
-      expect(docker.push).toHaveBeenCalledWith("zthun/janitor-cli:latest");
     });
 
     it("should use the container option when the package is not scoped", async () => {
@@ -322,10 +315,19 @@ describe("ZSyncDockerToNpm", () => {
       await target.run(unscoped);
 
       // Assert.
-      expect(docker.push).toHaveBeenCalledTimes(3);
-      expect(docker.push).toHaveBeenCalledWith("zthun/janitor-cli:12.2.5");
-      expect(docker.push).toHaveBeenCalledWith("zthun/janitor-cli:12.3.0");
-      expect(docker.push).toHaveBeenCalledWith("zthun/janitor-cli:latest");
+      expect(docker.build).toHaveBeenCalledTimes(2);
+      expect(docker.build).toHaveBeenCalledWith(
+        "zthun/janitor-cli",
+        expect.objectContaining({ version: "12.2.5" }),
+      );
+      expect(docker.build).toHaveBeenCalledWith(
+        "zthun/janitor-cli",
+        expect.objectContaining({ version: "12.3.0" }),
+      );
+      expect(docker.tag).toHaveBeenCalledWith(
+        "zthun/janitor-cli:12.3.0",
+        "zthun/janitor-cli:latest",
+      );
     });
   });
 
@@ -364,9 +366,13 @@ describe("ZSyncDockerToNpm", () => {
       await target.run(options);
 
       // Assert.
-      expect(docker.push).toHaveBeenCalledWith("zthun/janitor-cli:12.3.0");
-      expect(docker.push).not.toHaveBeenCalledWith(
-        "zthun/janitor-cli:12.4.0-beta.1",
+      expect(docker.build).toHaveBeenCalledWith(
+        "zthun/janitor-cli",
+        expect.objectContaining({ version: "12.3.0" }),
+      );
+      expect(docker.build).not.toHaveBeenCalledWith(
+        "zthun/janitor-cli",
+        expect.objectContaining({ version: "12.4.0-beta.1" }),
       );
     });
 
@@ -379,9 +385,13 @@ describe("ZSyncDockerToNpm", () => {
       await target.run({ ...options, includePrereleases: true });
 
       // Assert.
-      expect(docker.push).toHaveBeenCalledWith("zthun/janitor-cli:12.3.0");
-      expect(docker.push).toHaveBeenCalledWith(
-        "zthun/janitor-cli:12.4.0-beta.1",
+      expect(docker.build).toHaveBeenCalledWith(
+        "zthun/janitor-cli",
+        expect.objectContaining({ version: "12.3.0" }),
+      );
+      expect(docker.build).toHaveBeenCalledWith(
+        "zthun/janitor-cli",
+        expect.objectContaining({ version: "12.4.0-beta.1" }),
       );
     });
 
