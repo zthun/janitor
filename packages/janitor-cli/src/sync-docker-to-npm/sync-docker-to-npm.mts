@@ -56,7 +56,7 @@ export interface IZSyncDockerToNpmOptions {
   /**
    * For a multi-stage dockerfile, specify the target to build.
    *
-   * If none is specified, then
+   * If none is specified, then the final stage in the dockerfile is built.
    */
   target?: string;
 
@@ -94,11 +94,14 @@ export class ZSyncDockerToNpm {
    *
    * @param _logger -
    *        The logger to write status to.
-   *
    * @param _dockerOperations -
    *        The docker operations used to build and publish containers.
-   * @param _containerTagsService
-   *        The service used to retrieve tags and existing information about a container.
+   * @param _containerTagsService -
+   *        The service used to retrieve tags and existing information about
+   *        a container.
+   * @param _npmPackagesService -
+   *        The service used to retrieve package documents from the npm
+   *        registry.
    */
   public constructor(
     private _logger: Console,

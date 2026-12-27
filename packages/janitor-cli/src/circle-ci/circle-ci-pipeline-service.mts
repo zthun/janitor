@@ -69,6 +69,7 @@ export class ZCircleCiPipelineService implements IZCircleCiPipelineService {
     };
   }
 
+  /** {@inheritDoc IZCircleCiPipelineService.create} */
   public async create(
     org: string,
     project: string,
@@ -93,6 +94,7 @@ export class ZCircleCiPipelineService implements IZCircleCiPipelineService {
     return pipeline as IZCirclePipeline | null;
   }
 
+  /** {@inheritDoc IZCircleCiPipelineService.get} */
   public async get(
     pipelineId: string,
     token: string,

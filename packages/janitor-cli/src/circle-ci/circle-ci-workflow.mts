@@ -138,26 +138,68 @@ export class ZCircleWorkflowBuilder {
     status: ZCircleWorkflowRunning.Running,
   };
 
+  /**
+   * Sets the unique identifier of the workflow.
+   *
+   * @param id -
+   *        The unique identifier of the workflow.
+   *
+   * @returns
+   *        This builder for chaining.
+   */
   public id(id: string): this {
     this._workflow.id = id;
     return this;
   }
 
+  /**
+   * Sets the name of the workflow.
+   *
+   * @param name -
+   *        The name of the workflow.
+   *
+   * @returns
+   *        This builder for chaining.
+   */
   public name(name: string): this {
     this._workflow.name = name;
     return this;
   }
 
+  /**
+   * Sets the identifier of the pipeline that owns the workflow.
+   *
+   * @param pipelineId -
+   *        The identifier of the pipeline that owns the workflow.
+   *
+   * @returns
+   *        This builder for chaining.
+   */
   public pipelineId(pipelineId: string): this {
     this._workflow.pipeline_id = pipelineId;
     return this;
   }
 
+  /**
+   * Sets the current status of the workflow.
+   *
+   * @param status -
+   *        The current status of the workflow.
+   *
+   * @returns
+   *        This builder for chaining.
+   */
   public status(status: ZCircleWorkflowStatus): this {
     this._workflow.status = status;
     return this;
   }
 
+  /**
+   * Builds the workflow model.
+   *
+   * @returns
+   *        A new workflow with the configured values.
+   */
   public build(): IZCircleWorkflow {
     const clone = cloneDeep(this._workflow);
     return omitBy(clone, isUndefined) as IZCircleWorkflow;

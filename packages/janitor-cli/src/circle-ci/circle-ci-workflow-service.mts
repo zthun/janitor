@@ -40,6 +40,7 @@ export class ZCircleCiWorkflowService implements IZCircleCiWorkflowService {
     };
   }
 
+  /** {@inheritDoc IZCircleCiWorkflowService.get} */
   public async get(
     pipelineId: string,
     token: string,

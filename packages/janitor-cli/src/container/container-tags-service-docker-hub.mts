@@ -7,10 +7,20 @@ import type { IZContainerTagsService } from "./container-tags-service.mjs";
  * See https://hub.docker.com
  */
 export class ZContainerTagsServiceDockerHub implements IZContainerTagsService {
+  /**
+   * Builds the docker hub tags URL for a container.
+   *
+   * @param container -
+   *        A container to retrieve the tags for.
+   *
+   * @returns
+   *        The URL to query for the first page of tags.
+   */
   public url(container: string) {
     return `https://hub.docker.com/v2/repositories/${container}/tags?page_size=100`;
   }
 
+  /** {@inheritDoc IZContainerTagsService.list} */
   public async list(container: string): Promise<IZContainerTag[]> {
     const items: IZContainerTag[] = [];
     let url: string | null | undefined = this.url(container);

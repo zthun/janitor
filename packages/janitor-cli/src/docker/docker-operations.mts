@@ -47,7 +47,10 @@ export interface IZDockerOperations {
   login(user: string, pass: string): Promise<void>;
 
   /**
-   * Creates a new docker driver build context.
+   * Creates a docker driver build context.
+   *
+   * For janitor, the build context uses the same name,
+   * janitor-buildx so only 1 is required for use.
    *
    * Invoke this before build is invoked.
    */
