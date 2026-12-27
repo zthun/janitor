@@ -57,7 +57,7 @@ steps:
     when: *ci
     <<: *docker-build
     commands:
-      - docker builds build --target build --progress=plain .
+      - docker buildx build --target build --progress=plain .
 
   - name: release
     depends_on: [check, analyze, test, build]
