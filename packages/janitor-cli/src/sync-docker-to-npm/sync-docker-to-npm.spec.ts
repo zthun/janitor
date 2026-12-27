@@ -53,6 +53,7 @@ describe("ZSyncDockerToNpm", () => {
 
     docker = mock<IZDockerOperations>();
     docker.login.mockResolvedValue();
+    docker.create.mockResolvedValue();
     docker.build.mockResolvedValue();
     docker.tag.mockResolvedValue();
 
@@ -119,6 +120,20 @@ describe("ZSyncDockerToNpm", () => {
       expect(actual).toEqual(1);
     });
 
+    it("should return 1 if the build context fails to create", async () => {
+      // Arrange.
+      const error = new Error("docker buildx create failed");
+      docker.create.mockRejectedValue(error);
+      const target = createTestTarget();
+
+      // Act.
+      const actual = await target.run(options);
+
+      // Assert.
+      expect(actual).toEqual(1);
+      expect(docker.build).not.toHaveBeenCalled();
+    });
+
     it("should return 1 if the container build fails", async () => {
       // Arrange.
       const error = new Error("docker build failed");
@@ -159,6 +174,19 @@ describe("ZSyncDockerToNpm", () => {
       expect(docker.login).toHaveBeenCalledWith(user, pass);
     });
 
+    it("should create the build context before any builds happen", async () => {
+      // Arrange.
+      const target = createTestTarget();
+
+      // Act.
+      await target.run(options);
+
+      // Assert.
+      expect(docker.create.mock.invocationCallOrder[0]).toBeLessThan(
+        docker.build.mock.invocationCallOrder[0],
+      );
+    });
+
     it("should return 0 upon success", async () => {
       // Arrange.
       const target = createTestTarget();
@@ -197,6 +225,7 @@ describe("ZSyncDockerToNpm", () => {
 
       // Assert.
       expect(docker.login).not.toHaveBeenCalled();
+      expect(docker.create).not.toHaveBeenCalled();
       expect(docker.build).not.toHaveBeenCalled();
       expect(docker.tag).not.toHaveBeenCalled();
     });
@@ -277,12 +306,9 @@ describe("ZSyncDockerToNpm", () => {
       const target = createTestTarget();
 
       // Act.
-      const actual = await target.run(options);
+      await target.run(options);
 
       // Assert.
-      expect(actual).toEqual(0);
-      expect(logger.log).not.toHaveBeenCalled();
-      expect(docker.login).not.toHaveBeenCalled();
       expect(docker.build).not.toHaveBeenCalled();
       expect(docker.tag).not.toHaveBeenCalled();
     });

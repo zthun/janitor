@@ -47,6 +47,13 @@ export interface IZDockerOperations {
   login(user: string, pass: string): Promise<void>;
 
   /**
+   * Creates a new docker driver build context.
+   *
+   * Invoke this before build is invoked.
+   */
+  create(): Promise<void>;
+
+  /**
    * Builds an oci container for a version of an npm package for every
    * supported platform and pushes it to the registry.
    *

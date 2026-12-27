@@ -61,6 +61,13 @@ export class ZDockerOperationsCli implements IZDockerOperations {
   }
 
   /**
+   * Creates a new buildx build context and makes it the current builder.
+   */
+  public create(): Promise<void> {
+    return this._run(["buildx", "create", "--use"]);
+  }
+
+  /**
    * Builds an oci container through the docker cli with buildx for every
    * supported platform and pushes the result to the registry.
    */

@@ -90,12 +90,8 @@ steps:
       DOCKERHUB_PASSWORD:
         from_secret: DOCKERHUB_PASSWORD
     commands:
-      # Docker-cli 29.x already comes with buildx out of the box, so no need
-      # for custom drivers or anything crazy.  The container for docker is based
-      # on alpine 3.25, so install using apk
       - apk add --no-cache nodejs-lts npm
       - npm install --global corepack
       - corepack enable
       - yarn install
-      - docker buildx create --use
       - yarn workspace @zthun/janitor-cli sync-docker-to-npm

@@ -255,11 +255,17 @@ export class ZSyncDockerToNpm {
         includePrereleases,
       );
 
-      if (dryRun || (builds.length === 0 && updates.length === 0)) {
+      if (builds.length === 0 && updates.length === 0) {
+        this._logger.log(`Container, ${repo}, is in sync with npm.  Hooray!`);
+        return 0;
+      }
+
+      if (dryRun) {
         return 0;
       }
 
       await this._dockerOperations.login(user, pass);
+      await this._dockerOperations.create();
 
       for (const version of builds) {
         const to = `${repo}:${version}`;
