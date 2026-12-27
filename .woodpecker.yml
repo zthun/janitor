@@ -19,37 +19,42 @@ variables:
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
 
-# Only run the pipeline for pushes and pull requests.
 when:
-  event: [push, pull_request]
+  event: [push, pull_request, cron]
 
 steps:
   - name: setup
     depends_on: []
+    when: &ci
+      event: [push, pull_request]
     <<: *docker-build
     commands:
       - docker build --target setup --progress=plain .
 
   - name: check
     depends_on: [setup]
+    when: *ci
     <<: *docker-build
     commands:
       - docker build --target check --progress=plain .
 
   - name: analyze
     depends_on: [setup]
+    when: *ci
     <<: *docker-build
     commands:
       - docker build --target analyze --progress=plain .
 
   - name: test
     depends_on: [setup]
+    when: *ci
     <<: *docker-build
     commands:
       - docker build --target test --progress=plain .
 
   - name: build
     depends_on: [setup]
+    when: *ci
     <<: *docker-build
     commands:
       - docker build --target build --progress=plain .
@@ -64,16 +69,32 @@ steps:
       CIRCLE_TOKEN:
         from_secret: CIRCLE_TOKEN
     commands:
-      # Build the CLI from this workspace and install the locally packed
-      # tarball, so the pipeline is triggered by the code being released
-      # rather than by whatever version happens to be on npm.  This is the only
-      # repository where this has to happen - All other repos that reuse the
-      # janitor-cli can just npm install --global @zthun/janitor-cli and run the
-      # utilities directly.
       - npm install --global corepack
       - corepack enable
-      - yarn install --immutable
-      - yarn workspace @zthun/janitor-cli run build
-      - yarn workspace @zthun/janitor-cli pack
-      - npm install --global ./packages/janitor-cli/package.tgz
-      - janitor run-circle-pipeline zthun janitor --branch latest --wait 15m
+      - yarn install
+      - yarn workspace @zthun/janitor-cli run-circle-pipeline
+
+  # Publishes an oci container for every npm release of janitor-cli that does
+  # not have a container yet, and keeps the dockerhub tags aligned with the npm
+  # dist-tags.  This runs on the cron schedule configured in the woodpecker
+  # app because npm does not signal when a package is actually available after
+  # a publish, so the sync has to run on a schedule.
+  - name: sync
+    depends_on: []
+    when:
+      event: cron
+    image: node:lts
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    environment:
+      DOCKERHUB_USER:
+        from_secret: DOCKERHUB_USER
+      DOCKERHUB_PASSWORD:
+        from_secret: DOCKERHUB_PASSWORD
+    commands:
+      - apt-get update
+      - apt-get install -y --no-install-recommends docker.io
+      - npm install --global corepack
+      - corepack enable
+      - yarn install
+      - yarn workspace @zthun/janitor-cli sync
