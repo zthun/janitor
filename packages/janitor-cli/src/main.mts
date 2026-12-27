@@ -59,7 +59,7 @@ application
   .option("--file <file>", "The target dockerfile.  Defaults to Dockerfile.")
   .option(
     "--user <user>",
-    "Your dockerhub username.  Defaults to DOCKERHUB_USERNAME environment variable",
+    "Your dockerhub username.  Defaults to DOCKERHUB_USER environment variable",
   )
   .option(
     "--pass <pass>",
@@ -82,7 +82,7 @@ application
     const tags = new ZContainerTagsServiceDockerHub();
     const packages = new ZNpmPackagesServiceNpmjs();
     const target = new ZSyncDockerToNpm(logger, operations, tags, packages);
-    const user = options.user ?? process.env.DOCKERHUB_USERNAME ?? "";
+    const user = options.user ?? process.env.DOCKERHUB_USER ?? "";
     const pass = options.pass ?? process.env.DOCKERHUB_PASSWORD ?? "";
 
     process.exitCode = await target.run({
